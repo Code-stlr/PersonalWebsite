@@ -1,0 +1,30 @@
+sequenceDiagram
+    actor Visitor
+    participant UI as React UI (Vite + Tailwind)
+    participant I18n as i18n Context (kk/ru/en)
+    participant Store as localStorage
+    participant Caddy as Caddy Reverse Proxy (HTTPS)
+    participant API as FastAPI Backend (uv)
+
+    Note over Visitor,API: 1. Language Switching Flow
+    Visitor->>UI: Clicks Language Selector (kk / ru / en)
+    UI->>I18n: setLanguage("kk")
+    I18n->>Store: Save preferred language ("kk")
+    I18n->>UI: Update <html lang="kk">, <title>, and all translated strings
+    UI-->>Visitor: Re-renders page in Kazakh without losing scroll/route context
+
+    Note over Visitor,API: 2. Contact Form Submission Flow
+    Visitor->>UI: Fills Name, Email, Message & clicks Send
+    UI->>UI: Client-side validation (localized in active language)
+    UI->>Caddy: POST /api/contact (HTTPS, JSON)
+    Caddy->>API: Reverse proxy to localhost:8000/api/contact
+    API->>API: Pydantic validation + honeypot + rate-limit check
+    alt Valid Request
+        API-->>Caddy: 200 OK { status: "received" }
+        Caddy-->>UI: 200 OK
+        UI-->>Visitor: Displays localized success confirmation
+    else Invalid / Rate-Limited Request
+        API-->>Caddy: 422 / 429 Error
+        Caddy-->>UI: Error JSON
+        UI-->>Visitor: Displays localized graceful error message
+    end

@@ -1,0 +1,34 @@
+# Ehsan Bali — Personal Website (TSIS #01)
+
+A multilingual (**Kazakh, Russian, English**), animated, light/dark-themed personal portfolio website built for **Software Engineering TSIS #01** at **KBTU** following a traceable engineering workflow (Requirements → Content & Ethics → Design & UML → Implementation → Testing & Security → AI Review → Deployment).
+
+## Tech Stack
+- **Frontend:** React 18 + TypeScript + Vite + Tailwind CSS + Framer Motion + Lucide Icons
+- **Backend API:** Python 3.12 + FastAPI (managed via `uv` / `venv`) for contact form validation & health checks
+- **Hosting & HTTPS:** Self-hosted on VPS behind **Caddy** (automatic Let's Encrypt HTTPS) with a **DuckDNS** domain
+
+## Repository Structure
+```text
+├── docs/                  # Engineering documentation (T1–T8)
+│   ├── 01_Requirements_and_Agile_Plan.md
+│   ├── 02_Content_Privacy_Ethics.md
+│   └── 03_Software_Design_and_UML.md
+├── diagrams/              # Editable Mermaid (.mmd) UML sources
+│   ├── sequence_language_and_contact.mmd
+│   └── component_architecture.mmd
+├── frontend/              # React + TypeScript + Vite application (created in Implementation phase)
+├── backend/               # FastAPI + uv service (created in Implementation phase)
+├── deploy/                # Caddyfile & VPS deployment config
+├── AGENTS.md              # AI coding conventions, scope, and acceptance criteria
+├── LICENSE                # MIT License
+└── README.md
+```
+
+## Planned Local Development Commands
+*(Available once `frontend/` and `backend/` are scaffolded)*
+- **Frontend:** `cd frontend && npm install && npm run dev`
+- **Backend (`uv`):** `cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000`
+- **Production Build:** `cd frontend && npm run build`
+
+## License
+MIT License — see [LICENSE](LICENSE). All third-party library licenses are documented in [docs/03_Software_Design_and_UML.md](docs/03_Software_Design_and_UML.md).
