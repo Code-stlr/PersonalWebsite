@@ -1,12 +1,16 @@
 flowchart TB
     subgraph Client["User Browser (Desktop & Mobile)"]
         ReactApp["React + TypeScript + Vite SPA"]
-        ThemeMgr["Theme Engine (Light / Dark)"]
-        I18nEngine["i18n Engine (kk / ru / en JSON)"]
-        Motion["Framer Motion (Reduced-Motion Aware)"]
+        ThemeMgr["Theme Engine (OS Default / Light / Dark)"]
+        I18nEngine["Typed i18n Dictionaries (kk / ru / en)"]
+        Motion["Framer Motion + Lenis Scroll (Reduced-Motion Aware)"]
+        WebGLHero["Three.js Hero Stage (Particle Torso + BTC/ETH/SOL Coin Flip)"]
+        SmokeTrail["WebGL FBO Smoky Ink Cursor Trail (Fine Pointer Only)"]
         ReactApp --> ThemeMgr
         ReactApp --> I18nEngine
         ReactApp --> Motion
+        ReactApp --> WebGLHero
+        ReactApp --> SmokeTrail
     end
 
     subgraph DNS["DNS Layer"]
@@ -16,11 +20,12 @@ flowchart TB
     subgraph VPS["VPS Server (Ubuntu/Linux)"]
         Caddy["Caddy Web Server\n(Auto Let's Encrypt HTTPS + Gzip/Zstd)"]
         StaticDist["Static Bundle (/var/www/dist)"]
-        FastAPI["FastAPI Service (Python + uv)\n/api/health, /api/contact"]
+        FastAPI["FastAPI Service (Python + uv)\nGET /api/health"]
 
         Caddy -->|"/* (Static SPA)"| StaticDist
-        Caddy -->|"/api/* (Reverse Proxy)"| FastAPI
+        Caddy -->|"/api/health (Reverse Proxy)"| FastAPI
     end
 
     DuckDNS -->|"Resolves VPS IP"| Caddy
     Client <-->|"HTTPS (TLS 1.3)"| Caddy
+    Client -->|"Approved HTTPS links"| Profiles["Public profile services"]

@@ -1,5 +1,7 @@
 # AGENTS.md — Engineering Conventions & Guardrails
 
+Before working on this project, read [documentation/RULES.md](documentation/RULES.md) and the assessment file for the current stage. Record evidence and update the handoff as part of the same work.
+
 ## 1. Project Scope
 - **Owner:** Ehsan Bali (3rd-year Information Systems student at KBTU)
 - **Purpose:** Personal portfolio website for TSIS #01 showcasing education, projects, hobbies, skills, and safe contact methods.
@@ -12,13 +14,13 @@
   - Support both **Light** and **Dark** themes via CSS variables / Tailwind `dark:` class with `localStorage` persistence and `prefers-color-scheme` fallback.
   - Optimize for user performance: lazy-load heavy sections/modals, optimize images (WebP/SVG), respect `prefers-reduced-motion`.
 - **Backend:** Python FastAPI managed with `uv` (`pyproject.toml` + `uv.lock`).
-  - Provide `/api/health` and `/api/contact` with strict Pydantic validation, length limits, honeypot spam protection, and rate limiting.
-  - Never expose secrets, stack traces, or personal email/phone in client bundles or API responses.
+  - Provide `GET /api/health` with a minimal response. Use approved public LinkedIn, GitHub, and social links for contact.
+  - Keep secrets, stack traces, and personal email and phone numbers out of client bundles and API responses.
 - **Deployment:** VPS + Caddy (HTTPS) + DuckDNS.
 
 ## 3. Privacy & Content Rules (T2)
 - Never publish private identifiers, home address, phone number, grades, or official documents.
-- Only publish truthful information provided by the owner. Mark unconfirmed items (e.g., completed subjects, exact high school name, contact links) as `[TBD — Iteration 2]` until provided.
+- Only publish truthful information provided by the owner. Mark unconfirmed content in planning documents as `[TBD — Iteration 2]` and resolve or omit it before launch.
 
 ## 4. Coding & Review Standards
 - Semantic HTML5 (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`), keyboard navigation, visible focus rings, and `alt` text on all images.

@@ -10,9 +10,9 @@
   - Quickly understand Ehsan's academic background (KBTU Information Systems, high school in Aktau), technical interests (blockchain, full-stack systems), and personal character (builder mindset, swimming).
   - Explore interactive project showcases with clear problem/solution/stack summaries.
   - Switch seamlessly between **Kazakh (`kk`)**, **Russian (`ru`)**, and **English (`en`)**, as well as **Light** and **Dark** themes.
-  - Reach out safely via a validated contact form or public professional links.
+  - Find Ehsan on approved public professional and social profiles.
 - **Project Scope:**
-  - Single-page / multi-section responsive React + TypeScript web app with smooth animations, interactive project filtering/modals, theme toggle, 3-language support, and a FastAPI (`uv`) contact backend served behind Caddy HTTPS on a DuckDNS domain.
+  - Single-page / multi-section responsive React + TypeScript web app with smooth animations, interactive project filtering/modals, theme toggle, 3-language support, and a FastAPI (`uv`) health endpoint served behind Caddy HTTPS on a DuckDNS domain.
 - **Constraints:**
   - Must be served over **HTTPS** (Caddy + DuckDNS on VPS).
   - Must support **Kazakh, Russian, and English** completely (including UI, metadata, and validation errors).
@@ -21,7 +21,7 @@
 - **Risks & Mitigations:**
   - *Risk:* Heavy animations hurting mobile performance → *Mitigation:* GPU-accelerated CSS/Framer Motion transforms, `prefers-reduced-motion` support, code splitting.
   - *Risk:* Incomplete or inconsistent translations → *Mitigation:* Centralized typed i18n schema (`kk`/`ru`/`en`) with TypeScript compile-time key parity checks.
-  - *Risk:* Contact form spam/abuse → *Mitigation:* FastAPI Pydantic validation, honeypot field, and IP rate limiting.
+  - *Risk:* Broken or incorrectly published profile links → *Mitigation:* Verify the destination and owner approval before release.
 - **Exclusions (Out of Scope):**
   - User authentication / login system (`no auth` for this release).
   - Public display of private grades, transcripts, phone numbers, or home address.
@@ -35,13 +35,13 @@
 | **FR-01** | **Home & Identity Hero:** Display Ehsan Bali's name, role (3rd-year KBTU IS student, blockchain enthusiast), short intro, and primary CTAs. | Must |
 | **FR-02** | **3-Language Switcher:** Allow switching between Kazakh (`kk`), Russian (`ru`), and English (`en`) from the persistent header on every view without losing context. | Must |
 | **FR-03** | **Light & Dark Mode:** Provide a theme toggle supporting Light and Dark modes, persisting user preference in `localStorage` and respecting OS preference on first visit. | Must |
-| **FR-04** | **Education & Learning Portfolio:** Present KBTU (Information Systems, 3rd year), previous high school in Aktau, and completed subjects (`[TBD — Iteration 2]`). | Must |
-| **FR-05** | **Interactive Project Showcase:** Display 5 core projects (SweetSaver, Cross-Border Telegram Remittance Bot, Pharmacy-IS, Pure Java University System, Telegram Job-Matching Bot) with category filters and detail modals/drawers. | Must |
-| **FR-06** | **Hobbies & Extracurriculars:** Present personal interests (swimming, building systems, blockchain research) and achievements. | Should |
-| **FR-07** | **Future Study & Career Plans:** Present future blockchain development and career goals (`[TBD — Iteration 2]` expansion). | Should |
-| **FR-08** | **Validated Contact Form & Safe Links:** Provide a contact form connected to `POST /api/contact` with localized client & server validation, plus safe professional links (`[TBD — Iteration 2]`). | Must |
-| **FR-09** | **Privacy Statement & Footer:** Display a concise privacy statement explaining what data is (and is not) collected by the site and contact form. | Must |
-| **FR-10** | **Graceful 404 / Error Handling:** Handle unknown routes and API/network failures gracefully with localized user-friendly messages. | Should |
+| **FR-04** | **Education & Learning Portfolio:** Present KBTU (Information Systems, 3rd year), secondary education in Aktau, and selected learning evidence (`[TBD — Iteration 2]`). | Must |
+| **FR-05** | **Interactive Project Showcase:** Display 5 core projects (EnsoPay, Pharmacy IS, SweetSaver, University System (Java), Job Matching Bot) with category filters and detail modals/drawers. | Must |
+| **FR-06** | **Hobbies & Interests:** Present swimming, furniture design, software projects, and blockchain interests. | Should |
+| **FR-07** | **Future Study & Career Plans:** Present plans to learn Rust, explore Solana, and build projects on Solana, including a DeFi project. | Should |
+| **FR-08** | **Public Contact Links:** Display the owner-approved GitHub, LinkedIn, Telegram, and Instagram profiles listed in [T2](02_Content_Privacy_Ethics.md#public-contact-profiles). | Must |
+| **FR-09** | **Privacy Statement & Footer:** Display a concise privacy statement explaining site preferences, any operational logging, and external profile links according to the deployed configuration. | Must |
+| **FR-10** | **Graceful 404 / Error Handling:** Handle unknown routes and service errors gracefully with localized user-friendly messages. | Should |
 
 ---
 
@@ -52,7 +52,7 @@
 | **NFR-02** | **Usability** | Navigation requires ≤2 clicks to reach any section; active language and theme are always clearly indicated. |
 | **NFR-03** | **Accessibility** | Semantic HTML5 landmarks, keyboard-navigable controls, visible focus states, WCAG AA contrast in both Light and Dark modes, and descriptive `alt` text. |
 | **NFR-04** | **Privacy** | No tracking cookies, no third-party analytics, and zero exposure of private identifiers, phone numbers, home addresses, or grades. |
-| **NFR-05** | **Security** | HTTPS-only via Caddy, strict Pydantic input validation, honeypot + rate limiting on `/api/contact`, and no exposed secrets or stack traces. |
+| **NFR-05** | **Security** | HTTPS-only via Caddy, minimal health responses and no exposed secrets or stack traces. |
 | **NFR-06** | **Performance** | Optimized Vite production bundle with code splitting, compressed assets, and target Lighthouse Performance ≥ 90 on desktop/mobile. |
 | **NFR-07** | **Maintainability** | Strict TypeScript, modular component architecture, centralized typed i18n dictionaries, and documented `uv` Python environment. |
 | **NFR-08** | **Encoding & i18n** | UTF-8 encoding everywhere; accurate rendering of Kazakh (`ә, ғ, қ, ң, ө, ұ, ү, һ, і`) and Russian Cyrillic characters; dynamic `<html lang>` updates. |
@@ -83,16 +83,16 @@
 *As a visitor, I want to learn about Ehsan's education at KBTU, high school background, and interests so I understand his background.*
 - **AC-07:** **Given** a visitor scrolls to the About & Education sections, **When** the content loads, **Then** KBTU (3rd year, Information Systems), high school in Aktau, swimming, and blockchain enthusiasm are accurately presented without exposing private personal identifiers.
 
-### US-06: Safe Contact Form Submission
-*As a recruiter or collaborator, I want to send Ehsan a message through the website so I can reach him without exposing anyone's personal data unnecessarily.*
-- **AC-08:** **Given** a visitor submits an empty or invalid email in the contact form, **When** validation runs, **Then** localized error messages appear next to the invalid fields and no network request is sent.
-- **AC-09:** **Given** a visitor submits a valid name, email, and message, **When** `POST /api/contact` succeeds, **Then** the UI displays a localized confirmation message and clears the form.
-- **AC-10:** **Given** the backend is unreachable or returns a rate-limit error, **When** the form is submitted, **Then** the UI displays a localized, graceful error message without crashing.
+### US-06: Public Contact Links
+*As a recruiter or collaborator, I want to open Ehsan's public profiles so I can contact him through a platform I already use.*
+- **AC-08:** **Given** a visitor opens Contact in any supported language, **When** they inspect the available links, **Then** every link has an accessible name and identifies its destination.
+- **AC-09:** **Given** a visitor activates a contact link, **When** the destination opens, **Then** it resolves to the approved public profile over HTTPS.
+- **AC-10:** **Given** a release is ready for testing, **When** its contact section is checked, **Then** all displayed URLs are approved and no private contact details are present.
 
 ### US-07: Privacy & Accessibility Compliance
 *As a visitor using keyboard navigation or caring about privacy, I want accessible controls and a clear privacy statement.*
-- **AC-11:** **Given** a user navigates using only `Tab`, `Enter`, and `Escape`, **When** moving through header controls, project cards, modals, and the contact form, **Then** focus indicators are clearly visible and all interactive elements are operable.
-- **AC-12:** **Given** a visitor opens the footer/privacy section, **When** reading the privacy statement, **Then** it clearly states that no tracking cookies are used and form data is used solely to reply.
+- **AC-11:** **Given** a user navigates using only `Tab`, `Enter`, and `Escape`, **When** moving through header controls, project cards, modals, and contact links, **Then** focus indicators are clearly visible and all interactive elements are operable.
+- **AC-12:** **Given** a visitor opens the footer/privacy section, **When** reading the privacy statement, **Then** it explains site preferences and that public profiles are external services, and accurately describes the deployed site’s data handling.
 
 ---
 
@@ -104,11 +104,11 @@
 3. `FR-03` Light/Dark theme engine
 4. `FR-04` Education & About section
 5. `FR-05` Interactive Project Showcase (5 projects + filter + modal)
-6. `FR-08` FastAPI (`uv`) backend `/api/health` & `/api/contact`
+6. `FR-08` Public contact links and FastAPI (`uv`) health endpoint
 
 ### Iteration 2 — Content Completion, Hardening & Launch
-1. Populate `[TBD — Iteration 2]` items (completed subjects, exact Aktau high school name if desired, safe contact links, expanded future plans)
-2. `FR-06` & `FR-07` Hobbies/Achievements & Future Plans polish
+1. Review selected learning evidence and verify the approved public profile URLs in the deployed site.
+2. `FR-06` & `FR-07` Review the interests and future plans copy in all three languages.
 3. `FR-09` & `FR-10` Privacy notice, 404/error states, performance optimization (lazy loading, bundle audit)
 4. **T6** Automated + peer manual testing (12+ test cases) & security hardening
 5. **T7** Agentic code review (3 accepted, 1 corrected, 1 rejected)
@@ -117,6 +117,9 @@
 ---
 
 ## 6. Teacher Supervision Checkpoint Log
+
+Record actual feedback and resulting changes in [Checkpoints.md](../documentation/Checkpoints.md).
+
 | Checkpoint | Focus | Status | Notes / Changes |
 |---|---|---|---|
 | **#01 Requirements** | Scope, public/private content, stories, criteria, backlog | Pending | Baseline authored in T1 & T2 |
