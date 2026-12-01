@@ -54,13 +54,12 @@ All selected Google Fonts include full `latin` + `cyrillic` + `cyrillic-ext` cov
 │ [EB]   Projects   About   Interests   Contact    [ҚАЗ | РУС | ENG]  [Theme] │
 └──────────────────────────────────────────────────────────────────────────────┘
 
-  • KBTU · Information Systems · Almaty
-  Ehsan Bali                                    ╭──────────────────────────────╮
-  Building resilient systems,                   │   3D Particle Torso + Hand   │
-  from payment rails to Solana.                 │   flipping particle coin:    │
-                                                │   BTC ↻ ETH ↻ SOL            │
-  [ View Projects ]   [ Contact ]               │   (same sculptural theme)    │
-                                                ╰──────────────────────────────╯
+  • KBTU · Information Systems · Almaty         [ Full-bleed background stage: ]
+  Ehsan Bali                                    [ Sculptural 3D Particle Torso  ]
+  Engineering resilient systems                 [ + Articulated 5-Finger Palm   ]
+  in motion.                                    [ flipping particle coin:       ]
+                                                [ BTC ↻ ETH ↻ SOL (stage click) ]
+  [ View Projects ]   [ Get in Touch ]          [ (same sculptural theme)       ]
   ────────── (Scroll-pinned release: figure disperses as Projects rise) ────────
 
   01 / 05  Projects                      [All]  [Web]  [Bots]  [Systems]
@@ -120,9 +119,9 @@ Footer              [ Privacy ]
 - **Frontend (`frontend/`):** React 18 + TypeScript + Vite + Tailwind CSS + Framer Motion + **Three.js** (lazy-loaded WebGL modules) + **Lenis** (lightweight smooth scroll, disabled on touch & `prefers-reduced-motion`).
   - **Language Switching (`i18n`):** A React Context (`LanguageProvider`) holds the active locale (`"en" | "ru" | "kk"`), reads/writes `localStorage`, updates `document.documentElement.lang` and `document.title`, and resolves strongly typed translation objects from `src/i18n/{en,ru,kk}.ts`.
   - **Theme Engine (`ThemeProvider`):** Initializes from `localStorage` or `window.matchMedia('(prefers-color-scheme: dark)')`, toggles `.dark` on `<html>`, and passes the active theme uniform (`uTheme: 0.0 | 1.0`) directly to the WebGL shaders so the torso, coin, and smoky ink trail adapt instantly with zero page reload.
-  - **3D Torso + Coin Flip Pipeline (`HeroCanvas.tsx`):**
-    - Renders a single unified Three.js `Points` system (`~9,000` torso/hand particles + `~1,800` coin particles) with one custom `ShaderMaterial` so the coin shares the exact obsidian/graphite grain, rim glow, and accent dust of the sculpture.
-    - **Coin Switching (`BTC → ETH → SOL`):** On startup, crisp vector logos for Bitcoin, Ethereum, and Solana are rasterized onto a tiny offscreen canvas (`128×128`) and sampled into 3 target face-relief attribute buffers (`aPosBtc`, `aPosEth`, `aPosSol`). During each coin flip (`~3.5s` cadence or click-triggered), the coin rises, rotates `180°/360°`, briefly disperses outward at the apex (`90°`), and settles into the next coin's emblem particles.
+  - **3D Torso + Coin Flip Pipeline (`HeroTorsoCanvas.tsx` & `torsoGeometry.ts`):**
+    - Renders a single full-bleed (`inset-0 z-0`) Three.js `Points` system (`~10,800` sculpted torso particles + `~2,600` articulated wrist/palm/5-finger particles + `~3,000` milled coin particles on desktop; `~5,000 + 1,600 + 1,900` on mobile) with one custom `ShaderMaterial` so the coin shares the exact obsidian/graphite grain, rim glow, and accent dust of the sculpture, protected behind hero copy by `.hero-scrim`.
+    - **Coin Switching (`BTC → ETH → SOL`):** Deterministic parametric 2D signed-distance emblems (`coinEmblemSdf`) with milled 3D rims and depth relief populate 3 attribute buffers (`aPosBtc`, `aPosEth`, `aPosSol`) without separate coin selector buttons. Every `3.8s` (or on hero stage click/keyboard activation), the coin rises, spins `360°`, briefly bursts outward at the apex, and settles into the next emblem (`BTC → ETH → SOL → BTC`).
   - **WebGL Smoky Ink Cursor Trail (`SmokeTrailCanvas.tsx`):**
     - Separate low-resolution (`0.4×` viewport) 2-pass `HalfFloatType` FBO ping-pong simulation (`LinearFilter` upscales smoothly so the smoke stays soft while cutting fragment fill-rate by ~84%).
     - Automatically bypassed on `(hover: none)`, coarse pointers, and `prefers-reduced-motion: reduce`.

@@ -1,0 +1,127 @@
+export type Locale = 'kk' | 'ru' | 'en';
+
+export type ProjectCategory = 'all' | 'web' | 'bots' | 'systems';
+
+export type CoinSymbol = 'BTC' | 'ETH' | 'SOL';
+
+export interface ProjectItem {
+  id: 'ensopay' | 'pharmacy-is' | 'sweetsaver' | 'university-system' | 'job-matching-bot';
+  index: string;
+  title: string;
+  roleTag: string;
+  categories: Exclude<ProjectCategory, 'all'>[];
+  summary: string;
+  problem: string;
+  contribution: string;
+  learned: string;
+  stack: string[];
+  statusNote: string;
+  appliedCourseLink: string;
+}
+
+export interface CourseGroup {
+  id: 'se' | 'web-data' | 'systems' | 'blockchain';
+  title: string;
+  courses: string[];
+  relatedProject: string;
+  note: string;
+}
+
+export interface SiteDictionary {
+  meta: {
+    title: string;
+    description: string;
+  };
+  skipToContent: string;
+  nav: {
+    projects: string;
+    about: string;
+    interests: string;
+    contact: string;
+    menuOpen: string;
+    menuClose: string;
+    langLabel: string;
+    themeToDark: string;
+    themeToLight: string;
+  };
+  hero: {
+    locationTag: string;
+    name: string;
+    headlinePrefix: string;
+    headlineAccent: string;
+    headlineSuffix: string;
+    intro: string;
+    primaryCta: string;
+    secondaryCta: string;
+    scrollHint: string;
+    coinAriaLabel: string;
+    sculptureAlt: string;
+  };
+  projects: {
+    eyebrow: string;
+    heading: string;
+    subheading: string;
+    leadBadge: string;
+    viewCaseStudy: string;
+    filters: Record<ProjectCategory, string>;
+    modal: {
+      close: string;
+      problemLabel: string;
+      roleLabel: string;
+      learnedLabel: string;
+      stackLabel: string;
+      courseLabel: string;
+      statusLabel: string;
+    };
+    items: ProjectItem[];
+  };
+  about: {
+    eyebrow: string;
+    heading: string;
+    manifesto: string;
+    universityLabel: string;
+    universityValue: string;
+    schoolLabel: string;
+    schoolValue: string;
+    courseworkHeading: string;
+    courseworkHint: string;
+    relatedProjectLabel: string;
+    groups: CourseGroup[];
+  };
+  interests: {
+    eyebrow: string;
+    heading: string;
+    cards: {
+      id: 'swimming' | 'furniture' | 'blockchain' | 'future';
+      tag: string;
+      title: string;
+      body: string;
+    }[];
+  };
+  contact: {
+    eyebrow: string;
+    heading: string;
+    subtitle: string;
+    openExternalNote: string;
+    healthLabel: string;
+    healthChecking: string;
+    healthOnline: string;
+    healthOffline: string;
+  };
+  footer: {
+    copyright: string;
+    privacyButton: string;
+    backToTop: string;
+  };
+  privacy: {
+    title: string;
+    close: string;
+    points: string[];
+  };
+  notFound: {
+    code: string;
+    title: string;
+    description: string;
+    backHome: string;
+  };
+}

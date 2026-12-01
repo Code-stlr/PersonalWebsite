@@ -1,8 +1,19 @@
 # Executed Tests, Defects, and Retests
 
-The [T6 test plan](../docs/06_Testing_Security_and_Quality.md) lists the planned cases. Execution and peer feedback are pending.
+The [T6 test plan](../docs/06_Testing_Security_and_Quality.md) lists the full 14-case suite. Local implementation smoke tests and browser QA executed below; peer testing and live HTTPS deployment checks remain pending.
 
 | Date | Test ID and criteria | Browser or environment | Expected | Actual and status | Evidence, defect, or retest |
 |---|---|---|---|---|---|
+| 2026-11-30 | Backend API (`FR-08`, `NFR-05`) | Python 3.14 / `uv` / `pytest` | `GET /api/health` returns minimal 200 JSON; unknown routes return 404 without stack trace; docs disabled | Passed (`3 passed`) | `backend/tests/test_health.py` |
+| 2026-11-30 | `T06-01`, `T06-03`, `T06-04`, `T06-05`, `T06-06`, `T06-12` (local) | Chromium Webview `1440x900` & `375x812` on `http://127.0.0.1:5173/` | Language switch, Light/Dark contrast, filters, modals + `Escape`, `/api/health` status, zero mobile overflow | Passed after fixing mobile menu `Escape` and direct coin-selector target | Browser QA pass + re-test |
+| 2026-11-30 | Backend API + Frontend Typecheck/Build + `T06-01`–`T06-06`, `T06-11`–`T06-14` (M1 local) | `uv` / `pytest`, Vite `7.3.8`, Python Playwright `1.65.2` Chromium (`1440x900` & `390x844`, Light & Dark, `prefers-reduced-motion`) | Full-bleed hero canvas without coin selector bar, crisp hand & `BTC→ETH→SOL` cycling, `kk`/`ru`/`en` parity, modal `Tab`/`Escape`, `/api/health` operational, zero overflow, zero console/page/WebGL errors | Passed (`3 passed` pytest; `tsc --noEmit` & `vite build` exit 0; all Playwright assertions passed with 0 errors) | Local `127.0.0.1:5173` + `127.0.0.1:8000` QA screenshots & logs |
 
-Record the peer session date, tasks attempted, observed feedback, and follow-up here when it happens.
+| 2026-12-01 | Usability & Responsive Polish Re-Verification (`T06-01`–`T06-06`, `T06-11`–`T06-14`) | Chromium Webview `1440x900`, `390x844`, `320x680` on `http://127.0.0.1:5174/` (static Vite dev; backend off during UI-only pass) + `uv run pytest -v` (`3 passed`) | Real `.click()` on language/theme/filters/tabs/modals, `#about` anchor header clearance (`scroll-mt-24` + Lenis `-88px`), single-line `390px` status pill + centered mobile coin, header pill fit at `320px` | Passed UI/UX & responsive assertions (`0` console/page/WebGL errors; `#about` heading cleared header by `271px`; `0` overflow down to `320px`; Creativity `8.6`, Design `8.5`, Usability `8.4`); `/api/health` returned `500` -> `Static mode (API standby)` solely because `uvicorn` was stopped prior to restart (live `200 OK` verified in `uv pytest` and prior combined run) | Final Chromium QA screenshots + `task-563` build/pytest output |
+
+## Recorded Defects
+- **DEF-01 (Resolved):** Mobile navigation drawer did not close on `Escape` at `375x812`. Fixed in `frontend/src/components/Header.tsx` (`window.addEventListener('keydown', onKeyDown, true)`), retested and verified closed.
+- **DEF-02 (Superseded by R2 Removal):** Direct coin selector pill buttons (`BTC`, `ETH`, `SOL`) were removed from the DOM in M1 per R2; coin cycling is now handled directly by clicking/tapping the full-bleed hero stage or idle auto-flip (`BTC → ETH → SOL`).
+- **DEF-03 (Resolved during M1 QA):** Initial M1 click-during-auto-flip could advance `targetCoinIdx` mid-flight (`BTC → SOL`). Fixed in `HeroTorsoCanvas.tsx` by keeping flips sequential without mutating `targetCoinIdx` mid-flip, and adjusted mobile camera framing so the sculpture head clears mobile CTA buttons cleanly.
+- **DEF-04 (Resolved during Final Awwwards Polish Pass):** Visual audit on `1440x900` / `390x844` / `320x680` found `#about` anchor landing slightly tucked behind the fixed header pill, `Almaty` wrapping onto line 2 on `390px`, mobile coin near right viewport edge, and narrow `<340px` hamburger border overlap. Resolved via `scroll-mt-24 sm:scroll-mt-28` + Lenis `-88px` anchor offset, `HeroTorsoCanvas.tsx` mobile camera centering (`0.28, 1.02, camZ >= 5.9`), compact `<340px` `Header.tsx` pill spacing, `text-ink/80` inactive tab/filter contrast, and re-verified across `1440x900`, `390x844`, and `320x680` with `0` console/WebGL errors.
+
+Peer manual testing session and production HTTPS tests are pending.

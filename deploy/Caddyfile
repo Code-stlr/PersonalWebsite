@@ -1,0 +1,22 @@
+# Replace {$SITE_DOMAIN} with your DuckDNS subdomain (e.g. ehsan-bali.duckdns.org)
+{$SITE_DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle {
+		root * /var/www/ehsan-portfolio/dist
+		try_files {path} /index.html
+		file_server
+	}
+}
