@@ -29,9 +29,8 @@ export const kk: SiteDictionary = {
     primaryCta: 'Жобаларды көру',
     secondaryCta: 'Байланысу',
     scrollHint: 'Төмен жылжытыңыз',
-    coinAriaLabel:
-      'Bitcoin, Ethereum және Solana логотиптеріне ауысатын монетаны лақтырып тұрған бөлшектерден құралған 3D-мүсін',
-    sculptureAlt: 'Өзіне сәйкес стильдегі монетаны лақтырып тұрған бөлшектерден жасалған мүсіндік сұлба',
+    sculptureAlt: 'Сары-жасыл ұшқын шашып, бөлшектерге ыдырайтын қара сұр 3D мүсін',
+    coinSwitchLabel: 'Келесі блокчейн монетасын көрсету',
   },
   projects: {
     eyebrow: '01 / Таңдаулы жобалар',
@@ -233,17 +232,11 @@ export const kk: SiteDictionary = {
   contact: {
     eyebrow: '04 / Ашық арналар',
     heading: 'Байланыс',
-    subtitle:
-      'Төмендегі тексерілген ашық профильдер арқылы хабарласуға болады. Барлық сілтемелер HTTPS арқылы ашылады.',
-    openExternalNote: 'Сыртқы HTTPS профилі',
-    healthLabel: 'API күйі',
-    healthChecking: 'Тексерілуде...',
-    healthOnline: 'Жұмыс істеп тұр (/api/health)',
-    healthOffline: 'Статикалық режим (API күту күйінде)',
   },
   footer: {
     copyright: 'Ехсан Бали · TSIS #01 Портфолиосы',
     privacyButton: 'Құпиялылық және деректер',
+    coinCredits: 'Монета модельдерінің авторлары',
     backToTop: 'Жоғары',
   },
   privacy: {
@@ -258,8 +251,14 @@ export const kk: SiteDictionary = {
   },
   notFound: {
     code: '404',
+    badge: 'HTTP 404 · жол_табылмады',
+    statusTag: 'Белгісіз бағыт',
+    signalTitle: '404 / Қосалқы',
+    signalNote: 'Бағыт қорғанысы',
     title: 'Бет табылмады',
     description: 'Сұралған мекенжай бұл портфолиода жоқ. Негізгі бетке оралыңыз.',
     backHome: 'Негізгі бетке',
+    sculptureAlt:
+      'Жарқыраған визоры бар монолитті бас сұлбасы, 404 сандары және мәртебе белгішесі орналасқан архитектуралық тор',
   },
 };

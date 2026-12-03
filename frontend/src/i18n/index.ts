@@ -1,9 +1,7 @@
 import { en } from './en';
 import { kk } from './kk';
 import { ru } from './ru';
-import type { CoinSymbol, Locale, SiteDictionary } from './types';
-
-export const COINS: readonly CoinSymbol[] = ['BTC', 'ETH', 'SOL'] as const;
+import type { Locale, SiteDictionary } from './types';
 
 export const DICTIONARIES: Record<Locale, SiteDictionary> = {
   kk,
@@ -19,4 +17,4 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 
 export const LOCALES: readonly Locale[] = ['kk', 'ru', 'en'] as const;
 
-export type { Locale, ProjectCategory, CoinSymbol, ProjectItem, CourseGroup, SiteDictionary } from './types';
+export type { Locale, ProjectCategory, ProjectItem, CourseGroup, SiteDictionary } from './types';

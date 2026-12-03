@@ -6,5 +6,7 @@
 | Public HTTPS URL | Pending |
 | Final commit and tag or archive | Pending |
 | Launch date | Pending |
-| Screenshots and public smoke tests | Pending |
+| Screenshots and public smoke tests | Pending (VPS HTTPS deployment); local Vite + FastAPI `GET /api/health` verified (`uv run pytest -v`: 3 passed) |
 | Hosting limitations or known issues | Pending |
+
+The Windows local launcher now handles occupied or reserved ports and opens the actual local URL. This was verified with both defaults unavailable. See [Testing_and_Defects.md](Testing_and_Defects.md).

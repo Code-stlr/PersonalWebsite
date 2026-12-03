@@ -2,7 +2,6 @@ export type Locale = 'kk' | 'ru' | 'en';
 
 export type ProjectCategory = 'all' | 'web' | 'bots' | 'systems';
 
-export type CoinSymbol = 'BTC' | 'ETH' | 'SOL';
 
 export interface ProjectItem {
   id: 'ensopay' | 'pharmacy-is' | 'sweetsaver' | 'university-system' | 'job-matching-bot';
@@ -54,7 +53,7 @@ export interface SiteDictionary {
     primaryCta: string;
     secondaryCta: string;
     scrollHint: string;
-    coinAriaLabel: string;
+    coinSwitchLabel: string;
     sculptureAlt: string;
   };
   projects: {
@@ -101,16 +100,11 @@ export interface SiteDictionary {
   contact: {
     eyebrow: string;
     heading: string;
-    subtitle: string;
-    openExternalNote: string;
-    healthLabel: string;
-    healthChecking: string;
-    healthOnline: string;
-    healthOffline: string;
   };
   footer: {
     copyright: string;
     privacyButton: string;
+    coinCredits: string;
     backToTop: string;
   };
   privacy: {
@@ -120,8 +114,13 @@ export interface SiteDictionary {
   };
   notFound: {
     code: string;
+    badge: string;
+    statusTag: string;
+    signalTitle: string;
+    signalNote: string;
     title: string;
     description: string;
     backHome: string;
+    sculptureAlt: string;
   };
 }

@@ -3,7 +3,11 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LOCALES, LOCALE_LABELS } from '../i18n';
 
-export function Header() {
+export interface HeaderProps {
+  onNavigateHome?: (hash?: string) => void;
+}
+
+export function Header({ onNavigateHome }: HeaderProps) {
   const { locale, setLocale, t, theme, toggleTheme } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -33,6 +37,13 @@ export function Header() {
       <div className="mx-auto max-w-[1200px] flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full bg-surface/85 backdrop-blur-md border border-line shadow-sm pointer-events-auto">
         <a
           href="#hero"
+          onClick={(e) => {
+            if (onNavigateHome) {
+              e.preventDefault();
+              setMenuOpen(false);
+              onNavigateHome('#hero');
+            }
+          }}
           className="flex items-center gap-2 sm:gap-2.5 text-sm font-semibold tracking-tight text-ink hover:text-accent transition-colors shrink-0"
         >
           <span className="inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-ink text-page font-mono text-[11px] sm:text-xs font-medium">
@@ -46,6 +57,12 @@ export function Header() {
             <a
               key={link.href}
               href={link.href}
+              onClick={(e) => {
+                if (onNavigateHome) {
+                  e.preventDefault();
+                  onNavigateHome(link.href);
+                }
+              }}
               className="hover:text-ink transition-colors py-1"
             >
               {link.label}
@@ -110,7 +127,13 @@ export function Header() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(e) => {
+                    setMenuOpen(false);
+                    if (onNavigateHome) {
+                      e.preventDefault();
+                      onNavigateHome(link.href);
+                    }
+                  }}
                   className="block py-2 text-lg font-medium text-ink hover:text-accent transition-colors"
                 >
                   {link.label}

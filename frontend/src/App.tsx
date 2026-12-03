@@ -18,9 +18,14 @@ function isRootPath(pathname: string): boolean {
 function PortfolioShell() {
   const { t, theme, reducedMotion } = useApp();
   const [notFound, setNotFound] = useState<boolean>(() => !isRootPath(window.location.pathname));
+  const [pendingHash, setPendingHash] = useState<string | null>(null);
 
   useEffect(() => {
-    const onPopState = () => setNotFound(!isRootPath(window.location.pathname));
+    const onPopState = () => {
+      const nextNotFound = !isRootPath(window.location.pathname);
+      setNotFound(nextNotFound);
+      setPendingHash(!nextNotFound && window.location.hash ? window.location.hash : null);
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -60,9 +65,47 @@ function PortfolioShell() {
     };
   }, [reducedMotion, notFound]);
 
+  useEffect(() => {
+    if (notFound || !pendingHash) return;
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        const target =
+          pendingHash.startsWith('#') && pendingHash.length > 1
+            ? document.getElementById(pendingHash.slice(1))
+            : null;
+        if (target) {
+          const top = target.getBoundingClientRect().top + window.scrollY - 88;
+          window.scrollTo({
+            top: Math.max(0, top),
+            behavior: reducedMotion ? 'auto' : 'smooth',
+          });
+        }
+        setPendingHash(null);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [notFound, pendingHash, reducedMotion]);
+
   const resetHome = () => {
     window.history.pushState({}, '', '/');
+    setPendingHash(null);
     setNotFound(false);
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  };
+
+  const navigateHome = (hash?: string) => {
+    const cleanHash = hash && hash !== '#hero' ? hash : null;
+    window.history.pushState({}, '', cleanHash ? `/${cleanHash}` : '/');
+    setPendingHash(cleanHash);
+    setNotFound(false);
+    if (!cleanHash) {
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
   };
 
   return (
@@ -82,7 +125,7 @@ function PortfolioShell() {
         </Suspense>
       )}
 
-      <Header />
+      <Header onNavigateHome={notFound ? navigateHome : undefined} />
 
       {notFound ? (
         <NotFoundView onReset={resetHome} />

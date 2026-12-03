@@ -1,6 +1,6 @@
 # T6. Testing, Security, and Quality Improvement
 
-Status: test plan drafted. All cases below are pending execution.
+Status: 14 cases mapped. Local build, API, and browser smoke evidence is recorded in the test log. Complete case-by-case results, peer testing, and deployed-site checks are pending. The assignment requires at least 12 executed tests with recorded results.
 
 | Test | Criteria | Check |
 |---|---|---|

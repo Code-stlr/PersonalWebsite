@@ -29,8 +29,8 @@ export const en: SiteDictionary = {
     primaryCta: 'View Projects',
     secondaryCta: 'Get in Touch',
     scrollHint: 'Scroll deeper',
-    coinAriaLabel: 'Interactive 3D particle torso flipping a coin between Bitcoin, Ethereum, and Solana',
-    sculptureAlt: 'Sculptural particle silhouette holding and flipping a matching particle coin',
+    sculptureAlt: 'Charcoal 3D bust dissolving into particles with yellow-green sparks',
+    coinSwitchLabel: 'Show the next blockchain coin',
   },
   projects: {
     eyebrow: '01 / Selected Work',
@@ -231,17 +231,11 @@ export const en: SiteDictionary = {
   contact: {
     eyebrow: '04 / Public Channels',
     heading: 'Connect',
-    subtitle:
-      'Reach out through any of these owner-approved public profiles. Each link opens directly over HTTPS.',
-    openExternalNote: 'External HTTPS profile',
-    healthLabel: 'Backend API status',
-    healthChecking: 'Checking...',
-    healthOnline: 'Operational (/api/health)',
-    healthOffline: 'Static mode (API standby)',
   },
   footer: {
     copyright: 'Ehsan Bali · TSIS #01 Portfolio',
     privacyButton: 'Privacy & Local Preferences',
+    coinCredits: 'Coin model credits',
     backToTop: 'Top',
   },
   privacy: {
@@ -256,8 +250,14 @@ export const en: SiteDictionary = {
   },
   notFound: {
     code: '404',
+    badge: 'HTTP 404 · route_missing',
+    statusTag: 'Unknown route',
+    signalTitle: '404 / Fallback',
+    signalNote: 'Client route guard',
     title: 'Route not found',
     description: 'The requested path does not exist on this portfolio. Return to the main showcase.',
     backHome: 'Back to Home',
+    sculptureAlt:
+      'Architectural grid featuring a monolithic head silhouette with a luminous visor, spaced 404 digits, and status badge',
   },
 };

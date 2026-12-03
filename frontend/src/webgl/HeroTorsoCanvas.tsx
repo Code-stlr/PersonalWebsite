@@ -1,407 +1,465 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import type { Theme } from '../context/AppContext';
-import { COINS, type CoinSymbol } from '../i18n';
-import { buildSculptureGeometry } from './torsoGeometry';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 
-interface HeroTorsoCanvasProps {
-  theme: Theme;
-  reducedMotion: boolean;
-  scrollProgressRef: React.MutableRefObject<number>;
-  flipTriggerRef?: React.MutableRefObject<(() => void) | null>;
-  ariaLabel: string;
-}
+const POINT_COUNT = 45_000;
+const ASSET_ROOT = import.meta.env.BASE_URL;
+const COIN_FILES = ['bitcoin', 'ethereum', 'solana'];
+const COIN_HOLD = 3.8;
+const COIN_FLIP = 0.9;
+const COIN_CYCLE = COIN_HOLD + COIN_FLIP;
 
-const VERT_SHADER = /* glsl */ `
-attribute vec3 aPosBtc;
-attribute vec3 aPosEth;
-attribute vec3 aPosSol;
-attribute vec3 aScatter;
-attribute vec4 aMeta; // role (0=torso, 0.25=hand, 1=dust, 2=coin), edge/relief, seed, size
-
-uniform float uTime;
-uniform float uPixelRatio;
-uniform float uSizeScale;
-uniform float uScroll;
-uniform float uCoinIdx;
-uniform float uNextCoinIdx;
-uniform float uFlip;
-uniform vec2 uPointer;
-
-varying float vRole;
-varying float vEdge;
-varying float vSeed;
-varying float vAlpha;
-
-vec3 pickCoin(float idx) {
-  if (idx < 0.5) return aPosBtc;
-  if (idx < 1.5) return aPosEth;
-  return aPosSol;
-}
-
-mat2 rot2(float a) {
-  float c = cos(a), s = sin(a);
-  return mat2(c, -s, s, c);
-}
-
-void main() {
-  vRole = aMeta.x;
-  vEdge = aMeta.y;
-  vSeed = aMeta.z;
-
-  vec3 pos = position;
-  float waistFade = vRole < 0.1 ? smoothstep(-0.94, -0.52, position.y) : 1.0;
-
-  if (vRole < 1.5) {
-    // Torso, hand & edge dust subtle breathing + ambient drift
-    float breath = sin(uTime * 0.9 + aMeta.z * 6.2831) * 0.006;
-    pos.y += breath;
-    if (vRole > 0.5) {
-      pos.x += sin(uTime * 0.7 + aMeta.z * 12.0) * 0.032;
-      pos.y += cos(uTime * 0.6 + aMeta.z * 9.0) * 0.032;
+function styleCoin(model: THREE.Object3D) {
+  const materials = new Set<THREE.MeshStandardMaterial>();
+  model.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    for (const material of [object.material].flat()) {
+      if (material instanceof THREE.MeshStandardMaterial) materials.add(material);
     }
-  } else {
-    // Coin flipping above upturned palm in the exact same sculptural material
-    float morph = smoothstep(0.38, 0.62, uFlip);
-    vec3 localCoin = mix(pickCoin(uCoinIdx), pickCoin(uNextCoinIdx), morph);
+  });
+  for (const material of materials) {
+    material.metalness = 0.38;
+    material.roughness = Math.max(0.57, material.roughness);
+    material.emissive.set(0x567326);
+    material.emissiveIntensity = 0.12;
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+        #include <map_fragment>
+        float coinTone = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        diffuseColor.rgb = mix(vec3(0.014, 0.018, 0.014), vec3(0.29, 0.43, 0.06),
+          smoothstep(0.14, 0.70, coinTone));
+      `);
+    };
+  }
+}
 
-    float arc = sin(uFlip * 3.14159265);
-    float spinX = uFlip * 6.2831853;
-    float idleHover = sin(uTime * 1.8) * 0.02;
-    float idleYaw = sin(uTime * 0.85) * 0.09;
+function disposeCoin(model: THREE.Object3D) {
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
+  model.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    object.geometry.dispose();
+    for (const material of [object.material].flat()) materials.add(material);
+  });
+  for (const material of materials) {
+    for (const value of Object.values(material)) {
+      if (value instanceof THREE.Texture) textures.add(value);
+    }
+    material.dispose();
+  }
+  for (const texture of textures) {
+    texture.dispose();
+    if (typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap) texture.image.close();
+  }
+}
 
-    // Per-coin relief computed dynamically from morphed z-depth
-    vEdge = smoothstep(0.011, 0.031, abs(localCoin.z));
+const headPoseShader = /* glsl */ `
+  uniform vec2 uHeadTurn;
+  const vec3 headPivot = vec3(0.0, 1.48, 0.0);
 
-    localCoin.yz = rot2(spinX) * localCoin.yz;
-    localCoin.xz = rot2(idleYaw) * localCoin.xz;
-
-    float apexBurst = pow(arc, 3.0);
-    pos += localCoin + aScatter * (apexBurst * 0.34);
-    pos.y += arc * 0.52 + idleHover;
+  vec3 applyHeadTurn(vec3 value, float height) {
+    vec2 angle = uHeadTurn * smoothstep(1.40, 1.61, height);
+    vec2 s = sin(angle);
+    vec2 c = cos(angle);
+    value.yz = mat2(c.y, s.y, -s.y, c.y) * value.yz;
+    value.xz = mat2(c.x, -s.x, s.x, c.x) * value.xz;
+    return value;
   }
 
-  // Scroll-driven Anthracite-inspired dispersion as user scrolls deeper
-  float disperse = smoothstep(0.05, 0.95, uScroll);
-  pos += aScatter * (disperse * 1.65);
-  pos.y -= disperse * 0.45;
-
-  // Subtle pointer parallax
-  pos.xz = rot2(uPointer.x * 0.12) * pos.xz;
-  pos.yz = rot2(-uPointer.y * 0.06) * pos.yz;
-
-  vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-  gl_Position = projectionMatrix * mvPosition;
-
-  float roleScale = vRole > 1.5
-    ? 1.95
-    : (vRole > 0.5 ? 1.55 : (vRole > 0.1 ? 1.62 : 2.08));
-  float baseSize = aMeta.w * roleScale;
-  gl_PointSize = clamp(baseSize * uPixelRatio * uSizeScale * (3.1 / max(0.5, -mvPosition.z)), 1.15, 4.4);
-
-  float coinMaskAlpha = vRole > 1.5 ? (0.34 + vEdge * 0.64) : 0.96;
-  float roleAlpha = vRole > 0.5 && vRole < 1.5 ? 0.62 : coinMaskAlpha;
-  vAlpha = (1.0 - disperse * 0.88) * roleAlpha * waistFade;
-}
+  vec3 posePosition(vec3 point) {
+    return headPivot + applyHeadTurn(point - headPivot, point.y);
+  }
 `;
 
-const FRAG_SHADER = /* glsl */ `
-uniform float uTheme; // 0.0 = light, 1.0 = dark
-uniform vec3 uAccentLight;
-uniform vec3 uAccentDark;
+const vertexShader = /* glsl */ `
+  ${headPoseShader}
+  uniform float uTime;
+  attribute vec3 aNormal;
+  attribute float aRandom;
+  varying float vRandom;
+  varying float vAlpha;
 
-varying float vRole;
-varying float vEdge;
-varying float vSeed;
-varying float vAlpha;
+  void main() {
+    float mask = smoothstep(-0.05, 0.25, position.x);
+    float tail = pow(aRandom, 2.0);
+    float wave = sin(uTime * 0.75 + position.y * 13.0 + aRandom * 14.0);
+    float drift = mask * tail * (0.18 + 0.055 * wave);
+    vec3 normal = applyHeadTurn(aNormal, position.y);
+    vec3 displaced = posePosition(position) + drift * (vec3(1.3, 0.28, 0.1) + normal * 0.55);
+    vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
 
-void main() {
-  vec2 uv = gl_PointCoord - 0.5;
-  float d = length(uv);
-  if (d > 0.5) discard;
-
-  // Tighter disc falloff for crisp sculptural particle grain
-  float soft = smoothstep(0.5, 0.24, d);
-
-  // Unified sculptural palette across torso, hand, and coin
-  vec3 lightBody = vec3(0.055, 0.065, 0.095);
-  vec3 darkBody = vec3(0.78, 0.82, 0.92);
-  vec3 body = mix(lightBody, darkBody, uTheme);
-  vec3 accent = mix(uAccentLight, uAccentDark, uTheme);
-
-  float rimTint = vRole > 1.5
-    ? smoothstep(0.68, 1.0, vEdge) * 0.22
-    : smoothstep(0.72, 1.0, vEdge) * (vRole > 0.5 ? 0.72 : 0.30);
-  if (vSeed > 0.95 && vRole < 1.5) rimTint = max(rimTint, 0.65);
-
-  vec3 col = mix(body, accent, rimTint);
-  gl_FragColor = vec4(col, soft * vAlpha);
-}
+    vRandom = aRandom;
+    vAlpha = mask * (1.0 - smoothstep(0.05, 0.25, drift)) * 0.72;
+    gl_Position = projectionMatrix * mvPosition;
+    gl_PointSize = clamp((1.55 + aRandom * 1.2) / -mvPosition.z, 1.0, 2.6);
+  }
 `;
 
-export default function HeroTorsoCanvas({
-  theme,
-  reducedMotion,
-  scrollProgressRef,
-  flipTriggerRef,
-  ariaLabel,
-}: HeroTorsoCanvasProps) {
+const fragmentShader = /* glsl */ `
+  varying float vRandom;
+  varying float vAlpha;
+
+  void main() {
+    vec3 color = vRandom > 0.90 ? vec3(0.83, 1.0, 0.2) : vec3(0.06);
+    gl_FragColor = vec4(color, vAlpha);
+  }
+`;
+
+function sampleSurface(model: THREE.Object3D) {
+  const surfaces: { sampler: MeshSurfaceSampler; mesh: THREE.Mesh; endArea: number }[] = [];
+  const triangle = new THREE.Triangle();
+  let totalArea = 0;
+
+  model.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    object.updateWorldMatrix(true, false);
+    const geometry = object.geometry as THREE.BufferGeometry;
+    const vertices = geometry.getAttribute('position');
+    const indices = geometry.index;
+    let area = 0;
+    for (let i = 0; i < (indices?.count ?? vertices.count); i += 3) {
+      triangle.a.fromBufferAttribute(vertices, indices ? indices.getX(i) : i).applyMatrix4(object.matrixWorld);
+      triangle.b.fromBufferAttribute(vertices, indices ? indices.getX(i + 1) : i + 1).applyMatrix4(object.matrixWorld);
+      triangle.c.fromBufferAttribute(vertices, indices ? indices.getX(i + 2) : i + 2).applyMatrix4(object.matrixWorld);
+      area += triangle.getArea();
+    }
+    if (area <= 0) return;
+    totalArea += area;
+    surfaces.push({ sampler: new MeshSurfaceSampler(object).build(), mesh: object, endArea: totalArea });
+  });
+  if (!surfaces.length) throw new Error('Bust has no sampleable surface');
+
+  const positions = new Float32Array(POINT_COUNT * 3);
+  const normals = new Float32Array(POINT_COUNT * 3);
+  const random = new Float32Array(POINT_COUNT);
+  const tempPos = new THREE.Vector3();
+  const tempNorm = new THREE.Vector3();
+
+  for (let i = 0; i < POINT_COUNT; i++) {
+    const area = Math.random() * totalArea;
+    const surface = surfaces.find(({ endArea }) => area < endArea)!;
+    surface.sampler.sample(tempPos, tempNorm);
+    // The Sketchfab node rotates the source geometry from Z-up to Y-up.
+    tempPos.applyMatrix4(surface.mesh.matrixWorld).toArray(positions, i * 3);
+    tempNorm.transformDirection(surface.mesh.matrixWorld).toArray(normals, i * 3);
+    random[i] = Math.random();
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('aNormal', new THREE.BufferAttribute(normals, 3));
+  geometry.setAttribute('aRandom', new THREE.BufferAttribute(random, 1));
+  return geometry;
+}
+
+interface HeroTorsoCanvasProps {
+  theme: 'light' | 'dark';
+  reducedMotion: boolean;
+  ariaLabel: string;
+  coinSwitchLabel: string;
+}
+
+// Anatomy study 2.0 Basemesh Human Male Body by zeroran (Sketchfab), CC BY 4.0.
+// Source, license, and modifications: public/bust-attribution.txt.
+export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, coinSwitchLabel }: HeroTorsoCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const stateRef = useRef({ theme, reducedMotion });
-  stateRef.current = { theme, reducedMotion };
-  const renderNowRef = useRef<(() => void) | null>(null);
-  const localFlipRef = useRef<(() => void) | null>(null);
+  const coinButtonRef = useRef<HTMLButtonElement>(null);
+  const advanceCoinRef = useRef<(() => void) | null>(null);
+  const updateAppearanceRef = useRef<((theme: 'light' | 'dark', reducedMotion: boolean) => void) | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    const coinButton = coinButtonRef.current;
+    if (!container || !coinButton) return;
 
-    const isMobileInit = window.innerWidth < 768;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: false,
-        alpha: true,
-        powerPreference: 'high-performance',
-      });
+      renderer = new THREE.WebGLRenderer({ antialias: true });
     } catch {
       return;
     }
-
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobileInit ? 1.5 : 2.0);
-    renderer.setPixelRatio(dpr);
-    renderer.setClearColor(0x000000, 0);
-    renderer.domElement.className = 'w-full h-full block';
+    renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 25);
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
+    const group = new THREE.Group();
+    group.rotation.y = -0.82;
+    scene.add(group);
+    const coinDisplay = new THREE.Group();
+    scene.add(coinDisplay);
+    const coins: THREE.Object3D[] = [];
+    let coinTime = 0;
+    let coinY = 0;
+    let shownCoin = -1;
 
-    const { geometry } = buildSculptureGeometry(isMobileInit);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.45);
+    const key = new THREE.DirectionalLight(0xffffff, 2.7);
+    key.position.set(-3, 5, 4);
+    const rim = new THREE.DirectionalLight(0xd4ff33, 2.2);
+    rim.position.set(2.8, 4.5, -3);
+    scene.add(ambient, key, rim);
 
-    const uniforms = {
-      uTime: { value: 0 },
-      uPixelRatio: { value: dpr },
-      uSizeScale: { value: 1.0 },
-      uScroll: { value: scrollProgressRef.current },
-      uCoinIdx: { value: 0 },
-      uNextCoinIdx: { value: 1 },
-      uFlip: { value: 0 },
-      uPointer: { value: new THREE.Vector2(0, 0) },
-      uTheme: { value: stateRef.current.theme === 'dark' ? 1.0 : 0.0 },
-      uAccentLight: { value: new THREE.Color('#2645B8') },
-      uAccentDark: { value: new THREE.Color('#7C9BFF') },
+    const charcoal = new THREE.MeshStandardMaterial({
+      color: 0x0a0a0a, roughness: 0.9, metalness: 0.1,
+    });
+    const headTurn = { value: new THREE.Vector2() };
+    charcoal.onBeforeCompile = (shader) => {
+      shader.uniforms.uHeadTurn = headTurn;
+      shader.vertexShader = headPoseShader + shader.vertexShader
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = applyHeadTurn(objectNormal, position.y);')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = posePosition(position);');
     };
-
-    const material = new THREE.ShaderMaterial({
-      vertexShader: VERT_SHADER,
-      fragmentShader: FRAG_SHADER,
-      uniforms,
+    const particles = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uHeadTurn: headTurn },
+      vertexShader,
+      fragmentShader,
       transparent: true,
       depthWrite: false,
-      blending: THREE.NormalBlending,
     });
 
-    const points = new THREE.Points(geometry, material);
-    scene.add(points);
-
-    const resize = () => {
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      if (!w || !h) return;
-
-      renderer.setSize(w, h, false);
-      const aspect = w / h;
-      camera.aspect = aspect;
-
-      if (w < 768) {
-        // Mobile: frame torso + palm + coin comfortably in lower half without right-edge clipping
-        camera.fov = 34;
-        const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-        const halfWidthNeeded = 1.38;
-        const halfHeightNeeded = halfWidthNeeded / Math.max(0.36, aspect);
-        const camZ = Math.max(5.9, halfHeightNeeded / halfTan);
-        camera.position.set(0.28, 1.02, camZ);
-        points.position.set(-0.08, -0.52, 0);
-        uniforms.uSizeScale.value = camZ / 5.25;
-      } else {
-        // Desktop: full-bleed background stage with sculpture positioned toward the right
-        camera.fov = 32;
-        const camZ = 5.25;
-        camera.position.set(0, 0.14, camZ);
-        const rightShift = Math.min(0.68, Math.max(0.32, aspect * 0.355));
-        points.position.set(rightShift, -0.02, 0);
-        uniforms.uSizeScale.value = 1.0;
-      }
-
-      camera.updateProjectionMatrix();
-    };
-    resize();
-
-    const ro = new ResizeObserver(resize);
-    ro.observe(container);
-
+    let disposed = false;
+    let ready = false;
+    let reduced = true;
     let visible = true;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible && !raf && !stateRef.current.reducedMotion) {
-          lastTime = performance.now();
-          raf = requestAnimationFrame(tick);
-        }
-      },
-      { threshold: 0.01 },
-    );
-    io.observe(container);
-
-    let targetPx = 0;
-    let targetPy = 0;
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      targetPx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-      targetPy = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-
-    let flipActive = false;
-    let flipProgress = 0;
-    let lastFlipTrigger = performance.now();
-    let displayedCoinIdx = 0;
-    let targetCoinIdx = 0;
-    let lastTime = performance.now();
     let raf = 0;
+    let elapsed = 0;
+    let previousFrame = 0;
+    const pointer = new THREE.Vector2();
 
-    const syncCoinAttribute = (idx: number) => {
-      const sym: CoinSymbol = COINS[idx % COINS.length];
-      container.dataset.activeCoin = sym;
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || reduced || !visible) return;
+      pointer.set(
+        THREE.MathUtils.clamp(event.clientX / window.innerWidth * 2 - 1, -1, 1),
+        THREE.MathUtils.clamp(event.clientY / window.innerHeight * 2 - 1, -1, 1),
+      );
     };
-    syncCoinAttribute(0);
-
-    const triggerNextFlip = () => {
-      const now = performance.now();
-      lastFlipTrigger = now;
-      if (stateRef.current.reducedMotion) {
-        displayedCoinIdx = (displayedCoinIdx + 1) % COINS.length;
-        targetCoinIdx = displayedCoinIdx;
-        uniforms.uCoinIdx.value = displayedCoinIdx;
-        uniforms.uNextCoinIdx.value = displayedCoinIdx;
-        uniforms.uFlip.value = 0;
-        syncCoinAttribute(displayedCoinIdx);
-        renderNowRef.current?.();
-        return;
-      }
-      if (flipActive) {
-        return;
-      }
-      flipActive = true;
-      flipProgress = 0;
-      targetCoinIdx = (displayedCoinIdx + 1) % COINS.length;
-      uniforms.uCoinIdx.value = displayedCoinIdx;
-      uniforms.uNextCoinIdx.value = targetCoinIdx;
+    const releasePointer = () => {
+      pointer.set(0, 0);
+    };
+    const onPointerOut = (event: PointerEvent) => {
+      if (event.relatedTarget === null) releasePointer();
     };
 
-    localFlipRef.current = triggerNextFlip;
-    if (flipTriggerRef) {
-      flipTriggerRef.current = triggerNextFlip;
-    }
-
+    const render = () => renderer.render(scene, camera);
+    const poseCoin = () => {
+      if (!coins.length) return;
+      const cycle = Math.floor(coinTime / COIN_CYCLE);
+      const phase = coinTime - cycle * COIN_CYCLE;
+      const flip = THREE.MathUtils.smoothstep(phase, COIN_HOLD, COIN_CYCLE);
+      const next = flip >= 0.5 ? 1 : 0;
+      const index = (cycle + next) % coins.length;
+      if (index !== shownCoin) {
+        if (shownCoin >= 0) coins[shownCoin].visible = false;
+        coins[index].visible = true;
+        shownCoin = index;
+      }
+      coinDisplay.rotation.y = Math.PI * (flip - next) - 0.10;
+      coinDisplay.position.y = coinY + (reduced ? 0 : Math.sin(elapsed * 1.7) * 0.008);
+    };
+    advanceCoinRef.current = () => {
+      if (coins.length < 2) return;
+      const cycle = Math.floor(coinTime / COIN_CYCLE);
+      if (reduced) {
+        coinTime = ((shownCoin + 1) % coins.length) * COIN_CYCLE;
+        poseCoin();
+        render();
+      } else {
+        coinTime = Math.max(coinTime, cycle * COIN_CYCLE + COIN_HOLD);
+      }
+    };
     const tick = (now: number) => {
       raf = 0;
-      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
-      lastTime = now;
+      const delta = previousFrame ? Math.min((now - previousFrame) / 1000, 0.05) : 1 / 60;
+      elapsed += delta;
+      previousFrame = now;
+      particles.uniforms.uTime.value = elapsed;
+      headTurn.value.x = THREE.MathUtils.damp(headTurn.value.x, pointer.x * 0.35, 6, delta);
+      headTurn.value.y = THREE.MathUtils.damp(headTurn.value.y, pointer.y * 0.13, 6, delta);
+      if (coins.length > 1) coinTime = (coinTime + delta) % (COIN_CYCLE * coins.length);
+      poseCoin();
+      render();
+      schedule();
+    };
+    const schedule = () => {
+      if ((ready || coins.length) && visible && !reduced && !raf) raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      previousFrame = 0;
+    };
 
-      const s = stateRef.current;
-      const targetScroll = scrollProgressRef.current;
-      uniforms.uTheme.value += ((s.theme === 'dark' ? 1 : 0) - uniforms.uTheme.value) * Math.min(1, dt * 8);
-      uniforms.uScroll.value += (targetScroll - uniforms.uScroll.value) * Math.min(1, dt * 10);
+    const resize = () => {
+      const { clientWidth: width, clientHeight: height } = container;
+      if (!width || !height) return;
+      const mobile = width < 768;
+      camera.aspect = width / height;
+      const verticalSpan = mobile ? Math.max(1.22, 0.54 / camera.aspect) : 0.86;
+      const distance = verticalSpan / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+      const targetX = mobile ? 0.025 : -verticalSpan * camera.aspect * 0.235;
+      const targetY = mobile ? 1.87 : 1.47;
+      camera.position.set(targetX, targetY, distance);
+      camera.lookAt(targetX, targetY, 0);
+      camera.updateProjectionMatrix();
+      const coinZ = 0.16;
+      const coinSpan = verticalSpan * (1 - coinZ / distance);
+      const coinScale = mobile ? 0.104 : 0.087;
+      const hitSize = Math.max(44, coinScale / coinSpan * height);
+      const edge = (hitSize / 2 + 10) / width;
+      const coinScreenX = THREE.MathUtils.clamp(
+        0.5 + (0.183 - targetX) / (coinSpan * camera.aspect),
+        edge,
+        1 - edge,
+      );
+      coinY = mobile ? 1.55 : 1.522;
+      const coinScreenY = 0.5 - (coinY - targetY) / coinSpan;
+      coinDisplay.position.set(targetX + (coinScreenX - 0.5) * coinSpan * camera.aspect, coinY, coinZ);
+      coinDisplay.scale.setScalar(coinScale);
+      coinButton.style.left = `${coinScreenX * 100}%`;
+      coinButton.style.top = `${coinScreenY * 100}%`;
+      coinButton.style.width = coinButton.style.height = `${hitSize}px`;
+      poseCoin();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(width, height);
+      render();
+    };
 
-      if (!s.reducedMotion) {
-        uniforms.uTime.value += dt;
-        uniforms.uPointer.value.x += (targetPx - uniforms.uPointer.value.x) * Math.min(1, dt * 5);
-        uniforms.uPointer.value.y += (targetPy - uniforms.uPointer.value.y) * Math.min(1, dt * 5);
+    updateAppearanceRef.current = (nextTheme, nextReduced) => {
+      scene.background = new THREE.Color(nextTheme === 'light' ? '#ffffff' : '#07080c');
+      ambient.intensity = nextTheme === 'light' ? 0.45 : 0.9;
+      reduced = nextReduced;
+      if (reduced) {
+        stop();
+        releasePointer();
+        headTurn.value.set(0, 0);
+        particles.uniforms.uTime.value = 0;
+        coinTime = Math.max(shownCoin, 0) * COIN_CYCLE;
+        poseCoin();
+      }
+      render();
+      schedule();
+    };
 
-        if (!flipActive && now - lastFlipTrigger > 3800 && targetScroll < 0.45) {
-          triggerNextFlip();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(container);
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) schedule();
+      else {
+        releasePointer();
+        stop();
+      }
+    });
+    visibilityObserver.observe(container);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerout', onPointerOut);
+    window.addEventListener('blur', releasePointer);
+    resize();
+
+    const draco = new DRACOLoader().setDecoderPath(`${ASSET_ROOT}draco/`).setWorkerLimit(1);
+    const loader = new GLTFLoader().setDRACOLoader(draco);
+    const bustLoad = loader.loadAsync(`${ASSET_ROOT}bust.glb`).then(({ scene: model }) => {
+      try {
+        if (disposed) return;
+        // Bake both layers into the same upright space for head and neck motion.
+        const cloud = new THREE.Points(sampleSurface(model), particles);
+        cloud.frustumCulled = false;
+        group.add(cloud);
+        model.traverse((object) => {
+          if (!(object instanceof THREE.Mesh)) return;
+          const geometry = object.geometry.clone().applyMatrix4(object.matrixWorld);
+          group.add(new THREE.Mesh(geometry, charcoal));
+        });
+        ready = true;
+        render();
+        schedule();
+      } finally {
+        model.traverse((object) => {
+          if (!(object instanceof THREE.Mesh)) return;
+          object.geometry.dispose();
+          for (const material of [object.material].flat()) material.dispose();
+        });
+      }
+    }).catch((error: unknown) => {
+      if (!disposed) console.warn('Could not load the hero bust.', error);
+    });
+
+    const coinLoads = COIN_FILES.map(async (file) => {
+      const { scene: model } = await loader.loadAsync(`${ASSET_ROOT}coins/${file}.glb`);
+      if (disposed) {
+        disposeCoin(model);
+        return null;
+      }
+      styleCoin(model);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      model.position.sub(center);
+      const coin = new THREE.Group();
+      coin.add(model);
+      coin.scale.setScalar(1 / Math.max(size.x, size.y));
+      coin.visible = false;
+      return coin;
+    });
+    void Promise.allSettled(coinLoads).then((results) => {
+      for (const result of results) {
+        if (result.status !== 'fulfilled' || !result.value) continue;
+        if (disposed) {
+          disposeCoin(result.value);
+        } else {
+          coins.push(result.value);
+          coinDisplay.add(result.value);
         }
-
-        if (flipActive) {
-          flipProgress += dt / 1.15;
-          if (flipProgress >= 1) {
-            flipActive = false;
-            flipProgress = 0;
-            lastFlipTrigger = now;
-            displayedCoinIdx = targetCoinIdx;
-            uniforms.uFlip.value = 0;
-            uniforms.uCoinIdx.value = displayedCoinIdx;
-            syncCoinAttribute(displayedCoinIdx);
-          } else {
-            uniforms.uFlip.value = flipProgress;
-          }
-        }
-      } else {
-        uniforms.uFlip.value = 0;
-        uniforms.uCoinIdx.value = displayedCoinIdx;
-        uniforms.uNextCoinIdx.value = displayedCoinIdx;
       }
-
-      renderer.render(scene, camera);
-
-      if (visible && !document.hidden && !s.reducedMotion) {
-        raf = requestAnimationFrame(tick);
-      }
-    };
-
-    const onVisibility = () => {
-      if (!document.hidden && visible && !raf && !stateRef.current.reducedMotion) {
-        lastTime = performance.now();
-        raf = requestAnimationFrame(tick);
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    renderNowRef.current = () => {
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
+      if (disposed || !coins.length) return;
+      coinButton.hidden = coins.length < 2;
+      poseCoin();
+      render();
+      schedule();
+    });
+    void Promise.allSettled([bustLoad, ...coinLoads]).then(() => draco.dispose());
 
     return () => {
-      localFlipRef.current = null;
-      if (flipTriggerRef) flipTriggerRef.current = null;
-      renderNowRef.current = null;
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
+      disposed = true;
+      updateAppearanceRef.current = null;
+      advanceCoinRef.current = null;
+      coinButton.hidden = true;
+      stop();
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
-      document.removeEventListener('visibilitychange', onVisibility);
-      geometry.dispose();
-      material.dispose();
+      window.removeEventListener('pointerout', onPointerOut);
+      window.removeEventListener('blur', releasePointer);
+      group.traverse((object) => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Points) object.geometry.dispose();
+      });
+      charcoal.dispose();
+      particles.dispose();
+      disposeCoin(coinDisplay);
       renderer.dispose();
-      if (renderer.domElement.parentElement === container) {
-        container.removeChild(renderer.domElement);
-      }
+      renderer.domElement.remove();
     };
-  }, [flipTriggerRef, scrollProgressRef]);
+  }, []);
 
-  // Re-render one still frame when reducedMotion is active and theme updates
   useEffect(() => {
-    if (!reducedMotion) return;
-    renderNowRef.current?.();
+    updateAppearanceRef.current?.(theme, reducedMotion);
   }, [theme, reducedMotion]);
 
   return (
-    <div
-      ref={containerRef}
-      role="img"
-      aria-label={ariaLabel}
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          localFlipRef.current?.();
-        }
-      }}
-      onClick={() => localFlipRef.current?.()}
-      className="relative w-full h-full cursor-pointer select-none focus-visible:outline-offset-[-4px]"
-    />
+    <div className="relative h-full w-full">
+      <div ref={containerRef} className="h-full w-full" role="img" aria-label={ariaLabel} />
+      <button
+        ref={coinButtonRef}
+        type="button"
+        hidden
+        className="pointer-events-auto absolute z-10 -translate-x-1/2 -translate-y-1/2 touch-manipulation cursor-pointer rounded-full"
+        aria-label={coinSwitchLabel}
+        title={coinSwitchLabel}
+        onClick={() => advanceCoinRef.current?.()}
+      />
+    </div>
   );
 }

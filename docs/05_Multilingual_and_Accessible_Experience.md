@@ -1,6 +1,6 @@
 # T5. Multilingual and Accessible Experience
 
-Status: planned.
+Status: implemented with local browser evidence for language switching, Cyrillic rendering, themes, responsive layouts, keyboard controls, and reduced motion. Owner copy review and public-site checks are pending.
 
 - Keep essential content, project details, controls, messages, alt text, titles, and metadata available in Kazakh, Russian, and English. Enforce dictionary key parity with TypeScript.
 - Keep the language selector reachable throughout the site. Switching languages preserves the current section and updates the page language and title. Persist the preference locally.

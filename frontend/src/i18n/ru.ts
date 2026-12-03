@@ -29,9 +29,8 @@ export const ru: SiteDictionary = {
     primaryCta: 'Смотреть проекты',
     secondaryCta: 'Связаться',
     scrollHint: 'Листайте глубже',
-    coinAriaLabel:
-      'Интерактивная 3D-скульптура из частиц, подбрасывающая монету со сменой логотипов Bitcoin, Ethereum и Solana',
-    sculptureAlt: 'Скульптурный силуэт из частиц, подбрасывающий монету в той же эстетике',
+    sculptureAlt: 'Тёмный 3D-бюст, рассыпающийся на частицы с жёлто-зелёными искрами',
+    coinSwitchLabel: 'Показать следующую блокчейн-монету',
   },
   projects: {
     eyebrow: '01 / Избранные работы',
@@ -234,17 +233,11 @@ export const ru: SiteDictionary = {
   contact: {
     eyebrow: '04 / Публичные профили',
     heading: 'Связаться',
-    subtitle:
-      'Вы можете написать или ознакомиться с моим кодом через любой из подтверждённых публичных профилей по HTTPS.',
-    openExternalNote: 'Внешний HTTPS-профиль',
-    healthLabel: 'Статус API',
-    healthChecking: 'Проверка...',
-    healthOnline: 'Активен (/api/health)',
-    healthOffline: 'Статический режим (API в ожидании)',
   },
   footer: {
     copyright: 'Эхсан Бали · Портфолио TSIS #01',
     privacyButton: 'Конфиденциальность и данные',
+    coinCredits: 'Авторы моделей монет',
     backToTop: 'Наверх',
   },
   privacy: {
@@ -259,8 +252,14 @@ export const ru: SiteDictionary = {
   },
   notFound: {
     code: '404',
+    badge: 'HTTP 404 · путь_не_найден',
+    statusTag: 'Неизвестный маршрут',
+    signalTitle: '404 / Резерв',
+    signalNote: 'Контроль маршрутов',
     title: 'Страница не найдена',
     description: 'Запрошенный адрес отсутствует. Вернитесь на главную страницу портфолио.',
     backHome: 'На главную',
+    sculptureAlt:
+      'Архитектурная сетка с монолитным силуэтом головы со светящимся визором, цифрами 404 и значком статуса',
   },
 };

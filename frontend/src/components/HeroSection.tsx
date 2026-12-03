@@ -20,12 +20,9 @@ function formatAlmatyTime(): string {
 export function HeroSection() {
   const { t, theme, reducedMotion } = useApp();
   const runwayRef = useRef<HTMLElement>(null);
-  const canvasWrapperRef = useRef<HTMLDivElement>(null);
   const textColRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
   const scrollPctRef = useRef<HTMLSpanElement>(null);
-  const scrollProgressRef = useRef(0);
-  const flipTriggerRef = useRef<(() => void) | null>(null);
   const [almatyTime, setAlmatyTime] = useState<string>(formatAlmatyTime);
 
   useEffect(() => {
@@ -47,8 +44,6 @@ export function HeroSection() {
         const span = Math.max(1, rect.height - window.innerHeight);
         next = Math.min(1, Math.max(0, -rect.top / span));
       }
-      scrollProgressRef.current = next;
-
       if (textColRef.current) {
         textColRef.current.style.opacity = reducedMotion
           ? '1'
@@ -78,13 +73,6 @@ export function HeroSection() {
     };
   }, [reducedMotion]);
 
-  const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement | null;
-    if (target?.closest('a, button')) return;
-    if (canvasWrapperRef.current?.contains(target)) return;
-    flipTriggerRef.current?.();
-  };
-
   return (
     <section
       id="hero"
@@ -93,11 +81,9 @@ export function HeroSection() {
       aria-label={t.hero.name}
     >
       <div
-        onClick={handleStageClick}
         className="relative md:sticky md:top-0 min-h-[100svh] md:h-[100dvh] w-full overflow-hidden flex flex-col justify-start md:justify-center pt-24 pb-10 md:py-20 px-4 sm:px-6"
       >
-        {/* Full-bleed 3D particle-dust torso + upturned palm + sculptural coin background stage */}
-        <div ref={canvasWrapperRef} className="absolute inset-0 z-0">
+        <div className="pointer-events-none absolute inset-0 z-0">
           <Suspense
             fallback={
               <div className="w-full h-full flex items-end md:items-center justify-center md:justify-end p-8 font-mono text-xs text-muted">
@@ -108,9 +94,8 @@ export function HeroSection() {
             <HeroTorsoCanvas
               theme={theme}
               reducedMotion={reducedMotion}
-              scrollProgressRef={scrollProgressRef}
-              flipTriggerRef={flipTriggerRef}
-              ariaLabel={t.hero.coinAriaLabel}
+              ariaLabel={t.hero.sculptureAlt}
+              coinSwitchLabel={t.hero.coinSwitchLabel}
             />
           </Suspense>
         </div>

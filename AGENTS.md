@@ -27,3 +27,6 @@ Before working on this project, read [documentation/RULES.md](documentation/RULE
 - Update `<html lang="...">` and `<title>` dynamically when switching between `kk`, `ru`, and `en`.
 - Run TypeScript typecheck, production build, and backend tests before committing.
 - Use meaningful commit messages (e.g., `docs(t1): add requirements baseline and agile backlog`).
+
+## 5. Agent roles
+- The active agent handles implementation and verification directly. Delegate only when the owner explicitly requests it.

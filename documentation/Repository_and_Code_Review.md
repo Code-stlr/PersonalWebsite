@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 2026-11-28 | `6db7028` | Initial T1–T3 baseline, privacy review, and UML diagrams | Baseline repository check |
 | 2026-11-30 | `524b5cd` | Full T1–T8 docs, T3 "Kinetic Sculpture & Ink" spec, and evidence records pushed to `origin/main` | `git check-ignore` verified `AI_Exchanges.md` excluded |
+| 2026-12-03 | `feat: refresh portfolio hero, footer, and 404 and add Windows launcher` | GLB bust and shoulder coins, trilingual footer and 404 updates, and Windows launcher with port fallback | `npm.cmd run typecheck`, `npm.cmd run build`, and backend `python -m pytest -q` passed. `git check-ignore` confirmed private evidence paths are excluded. |
 
 | Review finding and reference | Accepted, corrected, or rejected | Reason and verification | Fix or evidence |
 |---|---|---|---|

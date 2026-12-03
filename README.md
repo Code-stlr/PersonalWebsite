@@ -30,8 +30,13 @@ A multilingual (**Kazakh, Russian, English**), animated, light/dark-themed perso
 └── README.md
 ```
 
-## Planned Local Development Commands
-*(Available once `frontend/` and `backend/` are scaffolded)*
+## Local Development
+
+On Windows, install [Node.js LTS](https://nodejs.org/) and [uv](https://docs.astral.sh/uv/getting-started/installation/), then double-click **start.bat** in this folder. The first run installs frontend dependencies and synchronizes the locked Python environment (internet required). It starts both servers on loopback and opens the website in your browser once they are ready.
+
+The website normally opens at http://127.0.0.1:5173 and the API uses port 8000. If either port is unavailable, Windows picks a free port and the launcher opens the correct URL. **Press Enter in the launcher window to stop the two servers it started.** Startup logs are saved under the Git-ignored `documentation/private/launcher/` folder. After changing frontend dependencies, run `npm ci` in `frontend/` to refresh the installed packages.
+
+Manual commands:
 - **Frontend:** `cd frontend && npm install && npm run dev`
 - **Backend (`uv`):** `cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000`
 - **Production Build:** `cd frontend && npm run build`
