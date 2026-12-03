@@ -154,7 +154,6 @@ export const en: SiteDictionary = {
     ],
   },
   about: {
-    sculptureCredit: 'Sculpture credit',
     eyebrow: '02 / Background & Learning',
     heading: 'About & Selected Coursework',
     manifesto:
@@ -164,7 +163,7 @@ export const en: SiteDictionary = {
     schoolLabel: 'Secondary Education',
     schoolValue: 'Completed secondary education in Aktau, Kazakhstan',
     courseworkHeading: 'Explore Selected Coursework',
-    courseworkHint: 'Select a track to inspect relevant subjects and how they connect to my builds.',
+    courseworkHint: 'Select a track to explore its courses and see where I’ve applied them.',
     relatedProjectLabel: 'Applied in',
     groups: [
       {
@@ -181,9 +180,15 @@ export const en: SiteDictionary = {
       {
         id: 'web-data',
         title: 'Web & Data',
-        courses: ['Web Development', 'Databases'],
+        courses: ['Web Development', 'Databases', 'Cybersecurity'],
         relatedProject: 'SweetSaver & Pharmacy IS',
         note: 'API design, Django admin tooling, relational consistency, and user authentication.',
+      },
+      {
+        id: 'ml',
+        title: 'Machine Learning',
+        courses: ['Introduction to Machine Learning', 'Statistics', 'Linear Algebra'],
+        note: 'Statistics helps measure how well models perform, and linear algebra provides the tools to represent data as vectors and matrices.',
       },
       {
         id: 'systems',

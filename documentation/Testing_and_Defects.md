@@ -111,3 +111,13 @@ With Windows loopback available, the backend virtual environment's `python -m py
 
 - TypeScript, production build, and the three backend tests passed. The source scan found only three six-digit color literals in application source. Chromium verified ten theme text contrast pairs from 6.62:1 to 18.03:1.
 - Rendered the sculpture in both modes without shader errors, verified the dark cursor's blue pixels and the screensaver's changed color after a bounce, and reviewed Home and Contact screenshots. Native-language bust descriptions now refer to blue sparks. Private evidence is in `documentation/private/three-color-palette/`.
+
+### December 3 coursework tracks
+
+- `npm.cmd run build` passed TypeScript and the production build. The Three.js chunk warning remains. The backend command `python -m pytest -q` passed all three tests when run with the project virtual environment outside the socket-restricted sandbox.
+- Chromium against the production Vite preview passed English, Russian, and Kazakh at 1440 px and 320 px. It verified Cybersecurity under Web & Data, keyboard focus and tab selection moving to Machine Learning, three translated course labels, and no horizontal overflow. The About credit link is absent, and the bundled attribution file returns the original credit. The browser check and two reviewed screenshots are in `documentation/private/coursework/`.
+
+### December 3 scroll-driven sculpture
+
+- `npm.cmd run build` passed typecheck and production build. The existing Three.js chunk warning remains. The backend command `python -m pytest -q` passed all three tests with the project virtual environment.
+- Chromium with software WebGL verified the intact, partial, fully dispersed, and reassembled states at 1440 × 900 in both themes and at 390 × 844 in dark mode. The shader still draws 45,000 points at full dispersion. Desktop wheel input and the reduced-motion static state passed. No shader compilation errors were reported. Verification script and screenshots are in `documentation/private/hero-scroll/`. The coursework checks also passed again in all six locale and viewport combinations.

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -28,6 +28,7 @@ const headPoseShader = /* glsl */ `
 const vertexShader = /* glsl */ `
   ${headPoseShader}
   uniform float uTime;
+  uniform float uBurst;
   attribute vec3 aNormal;
   attribute float aRandom;
   varying float vRandom;
@@ -39,11 +40,19 @@ const vertexShader = /* glsl */ `
     float wave = sin(uTime * 0.75 + position.y * 13.0 + aRandom * 14.0);
     float drift = mask * tail * (0.18 + 0.055 * wave);
     vec3 normal = applyHeadTurn(aNormal, position.y);
-    vec3 displaced = posePosition(position) + drift * (vec3(1.3, 0.28, 0.1) + normal * 0.55);
+    vec3 wind = vec3(1.3, 0.28, 0.1);
+    vec3 displaced = posePosition(position) + drift * (wind + normal * 0.55);
+    float release = smoothstep(aRandom * 0.34, 0.66 + aRandom * 0.34, uBurst);
+    // Push the surface outward first, then carry it into the existing particle wake.
+    vec3 spread = (position - vec3(0.0, 1.47, 0.0)) * 0.95 + aNormal * 0.23;
+    displaced += release * spread * (0.45 + aRandom);
+    displaced += release * release * wind * (0.10 + tail * 0.48);
+    displaced.y += release * (wave * 0.045 + (aRandom - 0.4) * 0.14);
     vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
 
     vRandom = aRandom;
-    vAlpha = mask * (1.0 - smoothstep(0.05, 0.25, drift)) * 0.72;
+    float trailAlpha = mask * (1.0 - smoothstep(0.05, 0.25, drift)) * 0.72;
+    vAlpha = mix(trailAlpha, 0.22 + tail * 0.48, uBurst);
     gl_Position = projectionMatrix * mvPosition;
     gl_PointSize = clamp((1.55 + aRandom * 1.2) / -mvPosition.z, 1.0, 2.6);
   }
@@ -113,11 +122,12 @@ interface HeroTorsoCanvasProps {
   theme: 'light' | 'dark';
   reducedMotion: boolean;
   ariaLabel: string;
+  scrollProgress: RefObject<number>;
 }
 
 // Anatomy study 2.0 Basemesh Human Male Body by zeroran (Sketchfab), CC BY 4.0.
 // Source, license, and modifications: public/bust-attribution.txt.
-export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel }: HeroTorsoCanvasProps) {
+export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrollProgress }: HeroTorsoCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const updateAppearanceRef = useRef<((theme: 'light' | 'dark', reducedMotion: boolean) => void) | null>(null);
 
@@ -137,7 +147,9 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel }: Her
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
     const group = new THREE.Group();
+    const solid = new THREE.Group();
     group.rotation.y = -0.82;
+    group.add(solid);
     scene.add(group);
 
     const palette = getComputedStyle(document.documentElement);
@@ -153,7 +165,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel }: Her
     scene.add(ambient, key, rim);
 
     const charcoal = new THREE.MeshStandardMaterial({
-      color: obsidian, roughness: 0.9, metalness: 0.1,
+      color: obsidian, roughness: 0.9, metalness: 0.1, alphaHash: true,
     });
     const headTurn = { value: new THREE.Vector2() };
     charcoal.onBeforeCompile = (shader) => {
@@ -162,9 +174,11 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel }: Her
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = applyHeadTurn(objectNormal, position.y);')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = posePosition(position);');
     };
+    const burst = { value: 0 };
     const particles = new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
+        uBurst: burst,
         uHeadTurn: headTurn,
         uSpark: { value: cobalt.clone() },
         uDust: { value: obsidian.clone() },
@@ -198,7 +212,13 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel }: Her
       if (event.relatedTarget === null) releasePointer();
     };
 
-    const render = () => renderer.render(scene, camera);
+    const render = () => {
+      const progress = reduced ? 0 : scrollProgress.current ?? 0;
+      burst.value = THREE.MathUtils.smoothstep(progress, 0.04, 0.95);
+      charcoal.opacity = 1 - THREE.MathUtils.smoothstep(progress, 0.1, 0.84);
+      solid.visible = charcoal.opacity > 0;
+      renderer.render(scene, camera);
+    };
     const tick = (now: number) => {
       raf = 0;
       const delta = previousFrame ? Math.min((now - previousFrame) / 1000, 0.05) : 1 / 60;
@@ -283,7 +303,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel }: Her
         model.traverse((object) => {
           if (!(object instanceof THREE.Mesh)) return;
           const geometry = object.geometry.clone().applyMatrix4(object.matrixWorld);
-          group.add(new THREE.Mesh(geometry, charcoal));
+          solid.add(new THREE.Mesh(geometry, charcoal));
         });
         ready = true;
         render();
@@ -318,7 +338,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel }: Her
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [scrollProgress]);
 
   useEffect(() => {
     updateAppearanceRef.current?.(theme, reducedMotion);

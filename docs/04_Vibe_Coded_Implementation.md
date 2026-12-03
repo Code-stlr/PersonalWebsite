@@ -1,6 +1,6 @@
 # T4. Vibe-Coded Implementation
 
-Status: Portfolio milestone pushed (`8ebcca3`). The subsequent visual simplification is implemented and verified locally.
+Status: See [Repository and Code Review](../documentation/Repository_and_Code_Review.md) for the latest portfolio milestone.
 
 | Requirement | Implementation and evidence |
 |---|---|
@@ -9,6 +9,6 @@ Status: Portfolio milestone pushed (`8ebcca3`). The subsequent visual simplifica
 | Source | Conventional commits, `README.md` setup/validation commands, and `AGENTS.md` guardrails maintained. |
 | Review generated work | TypeScript, production build, and backend tests passed. Chromium verified the updated desktop hero and 404 in both themes, the cursor's short trace and idle fade, and mobile touch and locale behavior. See [Testing_and_Defects.md](../documentation/Testing_and_Defects.md). |
 
-The latest local iteration includes the Windows launcher and replaces the procedural coin sculpture with an optimized anatomical GLB. The hero layers a matte charcoal bust under 45,000 GPU-animated surface particles. See [Implementation.md](../documentation/Implementation.md) for verification and release status.
+The portfolio includes the Windows launcher and an optimized anatomical GLB. The hero layers a matte charcoal bust under 45,000 GPU-animated surface particles. Scrolling down breaks the bust into that particle trail, and scrolling back up reassembles it. See [Implementation.md](../documentation/Implementation.md) for details.
 
 The latest visual pass removes the shoulder coins and the hero's clock badge. The 404 uses a serif error code, a localized message, and a home link. A short canvas cursor trace replaces the smoke effect and respects touch and reduced motion.

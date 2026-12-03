@@ -52,6 +52,11 @@
 - The screensaver uses the portfolio's EB mark and theme colors with a localized wake hint. An inactivity deadline checks for 60 seconds without input. While idle, the mark moves in both axes and changes colors on edge collisions. Resizing clamps its position to the viewport.
 - Activity, blur, and visibility changes dismiss the overlay and stop its animation. Reduced motion and open dialogs prevent activation. The existing hero animation pauses and the cursor trail unmounts while the overlay is shown.
 
+## December 3 scroll-driven sculpture
+
+- The existing surface points scatter outward and flow into the blue particle trail as the mesh fades through a dithered breakup. The effect follows the desktop sticky hero and completes early in the shorter mobile hero scroll. Scrolling back up restores the torso.
+- Reduced motion keeps the bust intact. Visibility and the idle screensaver still pause rendering. The effect shares the original geometry samples and shader palette, with no added assets or dependencies.
+
 ## Defects Caught & Resolved During T4 / M1 Build
 1. **`@types/react-dom@^18.3.18` not found on npm:** Updated `@types/react` and `@types/react-dom` to `^18.3.0`; `npm install` completed with `0 vulnerabilities`.
 2. **Vite chunk-split warning on `HeroTorsoCanvas.tsx`:** `COINS` was imported statically from `HeroTorsoCanvas.tsx` in `HeroSection.tsx`, preventing lazy chunk splitting. Moved `COINS` to `src/i18n/index.ts`; Vite cleanly emitted `HeroTorsoCanvas` (`16.39 kB`) and `vendor-three` (`463.26 kB`) as separate lazy chunks.

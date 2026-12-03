@@ -9,6 +9,7 @@ const HeroTorsoCanvas = lazy(() => import('../webgl/HeroTorsoCanvas'));
 export function HeroSection({ pauseSculpture }: { pauseSculpture: boolean }) {
   const { t, theme, reducedMotion } = useApp();
   const runwayRef = useRef<HTMLElement>(null);
+  const sculptureProgress = useRef(0);
   const textColRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
   const scrollPctRef = useRef<HTMLSpanElement>(null);
@@ -20,12 +21,12 @@ export function HeroSection({ pauseSculpture }: { pauseSculpture: boolean }) {
     const update = () => {
       raf = 0;
       const isStacked = window.innerWidth < 1024;
-      let next = 0;
-      if (!isStacked) {
-        const rect = runway.getBoundingClientRect();
-        const span = Math.max(1, rect.height - window.innerHeight);
-        next = Math.min(1, Math.max(0, -rect.top / span));
-      }
+      const rect = runway.getBoundingClientRect();
+      // On stacked layouts the hero leaves the viewport immediately as the visitor scrolls.
+      const span = isStacked ? rect.height * 0.22 : Math.max(1, rect.height - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, -rect.top / span));
+      sculptureProgress.current = progress;
+      const next = isStacked ? 0 : progress;
       if (textColRef.current) {
         textColRef.current.style.opacity = reducedMotion
           ? '1'
@@ -77,6 +78,7 @@ export function HeroSection({ pauseSculpture }: { pauseSculpture: boolean }) {
               theme={theme}
               reducedMotion={reducedMotion || pauseSculpture}
               ariaLabel={t.hero.sculptureAlt}
+              scrollProgress={sculptureProgress}
             />
           </Suspense>
         </div>

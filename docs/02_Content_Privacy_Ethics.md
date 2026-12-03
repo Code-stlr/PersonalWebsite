@@ -135,12 +135,13 @@ Use this case study to connect the OOP coursework to Java development and system
 
 ### Selected coursework
 
-Use a compact selection around the work on the site. The first three groups are drawn from the private transcript. The final group also includes three courses reported separately by Ehsan. Course labels are drafted in English, Russian, and Kazakh for owner review.
+The coursework selection draws on the private transcript and subjects reported separately by Ehsan. On December 3, Ehsan requested a Machine Learning track and added Cybersecurity to Web & Data. Course labels are drafted in English, Russian, and Kazakh for owner review.
 
 | Topic | English | Russian | Kazakh |
 |---|---|---|---|
 | Software engineering | Software Engineering, Object-Oriented Programming and Design, Algorithms and Data Structures | Программная инженерия, объектно-ориентированное программирование и проектирование, алгоритмы и структуры данных | Бағдарламалық инженерия, объектіге бағытталған бағдарламалау және жобалау, алгоритмдер мен деректер құрылымдары |
-| Web and data | Web Development, Databases | Веб-разработка, базы данных | Веб-әзірлеу, дерекқорлар |
+| Web and data | Web Development, Databases, Cybersecurity | Веб-разработка, Базы данных, Кибербезопасность | Веб-әзірлеу, Дерекқорлар, Киберқауіпсіздік |
+| Machine learning | Introduction to Machine Learning, Statistics, Linear Algebra | Введение в машинное обучение, Статистика, Линейная алгебра | Машиналық оқытуға кіріспе, Статистика, Сызықтық алгебра |
 | Systems and networks | Computer Architecture, IT Infrastructure and Computer Networks | Архитектура компьютеров, ИТ-инфраструктура и компьютерные сети | Компьютер архитектурасы, АТ-инфрақұрылымы және компьютерлік желілер |
 | Blockchain and performance | Blockchain Technology and Applications, Applied Cryptography, Go (Golang), High-Performance Applications on Solana | Технологии и приложения блокчейна, прикладная криптография, Go (Golang), высокопроизводительные приложения на Solana | Блокчейн технологиясы және оның қолданылуы, қолданбалы криптография, Go (Golang), Solana желісіндегі жоғары өнімді қолданбалар |
 

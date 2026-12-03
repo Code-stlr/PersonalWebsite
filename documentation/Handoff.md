@@ -94,3 +94,19 @@
 ## 2026-12-03 portfolio interaction milestone
 
 - This milestone includes the Contact page, updated navigation and sitemap, accessible project dialogs, idle screensaver, and three-color theme. The revised source and assessment notes are included in the repository milestone. Exact AI transcripts and preview files are stored in the ignored local evidence paths.
+
+## 2026-12-03 documentation status audit
+
+- All eight assessment files are present in commit `50c4c4f`. The T3 sitemap and component diagram still show the older coin and smoke-trail design and need to reflect the Contact route and current effects. T4 still cites `8ebcca3` as its latest milestone.
+- The private AI log contains 30 sections with both exact-prompt and final-response headings. Select at least six for the exported evidence and obtain the owner's evaluation.
+- The T6 plan maps 14 cases and the evidence log includes local browser and API results. The final per-case matrix, peer testing, and public checks remain open. T7 review decisions, T8 release and reflection evidence, and instructor checkpoints are pending. The final report PDF, AI evidence PDF, and demo TXT were not found in the workspace.
+
+## 2026-12-03 coursework update
+
+- About has a Machine Learning track with Introduction to Machine Learning, Statistics, and Linear Algebra. Web & Data includes Cybersecurity. The ML panel explains the relationship between those subjects without naming a project. The visible sculpture credit was removed from About. The author and license notice is still distributed with the bust.
+- English, Russian, and Kazakh passed local Chromium checks at 1440 px and 320 px. See [Testing_and_Defects.md](Testing_and_Defects.md). The owner's wording review and public deployment remain pending.
+
+## 2026-12-03 scroll-driven sculpture and coursework milestone
+
+- Scrolling disperses the hero bust into its original particle trail and scrolling back up reassembles it. Reduced motion keeps the bust intact.
+- The local build, backend tests, and Chromium checks passed. The milestone includes this effect and the coursework changes. See [Repository_and_Code_Review.md](Repository_and_Code_Review.md) for the commit title. Screenshots and exact exchanges are stored in ignored local evidence paths.

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { useApp } from '../context/AppContext';
+import type { CourseGroup } from '../i18n/types';
 
 function ScrollWord({
   word,
@@ -28,7 +29,7 @@ export function AboutSection() {
   const { t, reducedMotion } = useApp();
   const manifestoRef = useRef<HTMLParagraphElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const [activeGroupId, setActiveGroupId] = useState(t.about.groups[3].id);
+  const [activeGroupId, setActiveGroupId] = useState<CourseGroup['id']>('blockchain');
 
   const { scrollYProgress } = useScroll({
     target: manifestoRef,
@@ -153,20 +154,18 @@ export function AboutSection() {
               ))}
             </div>
             <div className="rounded-2xl bg-surface-alt border border-line p-5 space-y-2">
-              <p className="font-mono text-xs uppercase tracking-wider text-accent">
-                {t.about.relatedProjectLabel}
-              </p>
-              <p className="text-base font-semibold text-ink">{selectedGroup.relatedProject}</p>
+              {selectedGroup.relatedProject && (
+                <>
+                  <p className="font-mono text-xs uppercase tracking-wider text-accent">
+                    {t.about.relatedProjectLabel}
+                  </p>
+                  <p className="text-base font-semibold text-ink">{selectedGroup.relatedProject}</p>
+                </>
+              )}
               <p className="text-sm text-muted leading-relaxed">{selectedGroup.note}</p>
             </div>
           </div>
         </div>
-        <a
-          href={import.meta.env.BASE_URL + 'bust-attribution.txt'}
-          className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-ink"
-        >
-          {t.about.sculptureCredit}
-        </a>
       </div>
     </section>
   );

@@ -19,10 +19,10 @@ export interface ProjectItem {
 }
 
 export interface CourseGroup {
-  id: 'se' | 'web-data' | 'systems' | 'blockchain';
+  id: 'se' | 'web-data' | 'ml' | 'systems' | 'blockchain';
   title: string;
   courses: string[];
-  relatedProject: string;
+  relatedProject?: string;
   note: string;
 }
 
@@ -82,7 +82,6 @@ export interface SiteDictionary {
     items: ProjectItem[];
   };
   about: {
-    sculptureCredit: string;
     eyebrow: string;
     heading: string;
     manifesto: string;
