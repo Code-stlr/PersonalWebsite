@@ -41,6 +41,8 @@ Manual commands:
 - **Backend (`uv`):** `cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000`
 - **Production Build:** `cd frontend && npm run build`
 
+Before building for deployment, set `SITE_URL` to the confirmed public HTTPS origin. Vite will generate `dist/sitemap.xml` for the homepage and `/contact/`. The footer sitemap links to the Contact page and homepage sections in each language.
+
 ## Assessment workflow
 
 Use the eight numbered assessment files in [docs](docs/) and follow the evidence and handoff instructions in [documentation/RULES.md](documentation/RULES.md). The Contact section uses approved public profile links.

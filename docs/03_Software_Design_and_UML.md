@@ -20,21 +20,22 @@ Because the site prioritizes speed, storytelling, and zero-reload language switc
 ## 2. Approved Visual Direction: "Kinetic Sculpture & Ink"
 
 The visual direction synthesizes three owner-selected architectural & WebGL references into an original portfolio tailored to Ehsan Bali's profile (Information Systems, Systems/Blockchain engineering, swimming, and furniture design):
-- **Hero Centerpiece:** A **3D particle-dust human torso + upturned hand** (dark obsidian silhouette with fine edge dust in Dark Mode; charcoal-ink silhouette with stone dust in Light Mode) **flipping a particle-sculpted coin**. The coin uses the **exact same sculptural particle theme and shader material as the torso**—never a mismatched gold/cartoon coin—and morphs smoothly between **Bitcoin (`BTC`)**, **Ethereum (`ETH`)**, and **Solana (`SOL`)** at each flip apex.
-- **Cursor Trail:** A lightweight **2-pass WebGL FBO ping-pong smoky ink trail** (charcoal ink on Light stone; deep obsidian + subtle electric-cobalt/indigo edge shimmer on Dark obsidian), active only on fine pointers (`(hover: hover) and (pointer: fine)`) and disabled under `prefers-reduced-motion: reduce`.
+- **Hero Centerpiece:** A 3D bust with cobalt rim lighting and particles. The sculpture and its stage use the same three base colors as the site.
+- **Cursor Trail:** A short cobalt trace for fine pointers that respects reduced motion.
 - **Theme Behavior:** Follows the visitor's OS preference (`prefers-color-scheme`) on first visit, persists explicit overrides in `localStorage`, and supports smooth transitions (CSS View Transitions API where available).
 - **Scroll Behavior:** Anthracite-inspired **scroll-driven deepening** with a pinned hero release/disperse transition, scroll-lit About narrative, and directional `clip-path` reveals—engineered for 60 fps without scroll lag (see Section 3).
 
 ### Design Tokens & Verified Contrast
 
-| Token / Axis | Light Mode (`#F4F3EF` Warm Stone) | Dark Mode (`#07080C` Deep Obsidian) | Verification / Rationale |
-|---|---|---|---|
-| **Page Background (`--bg`)** | `#F4F3EF` | `#07080C` | Warm architectural stone vs. obsidian canvas |
-| **Card / Surface (`--surface`)** | `#FFFFFF` (`--surface-2: #EAE8E1`) | `#10121A` (`--surface-2: #171A26`) | Clear surface hierarchy in both modes |
-| **Primary Text (`--fg`)** | `#121318` | `#F1F2F6` | `16.71:1` light / `17.89:1` dark (WCAG AAA) |
-| **Muted Text (`--muted`)** | `#4B5162` | `#9BA3B8` | `7.13:1` light / `7.94:1` dark (WCAG AAA) |
-| **Primary Accent (`--accent`)** | `#2645B8` (on-accent `#FFFFFF`) | `#7C9BFF` (on-accent `#07080C`) | `7.20:1` light / `7.62:1` dark; used for links, focus rings, active filters, and subtle particle highlights |
-| **Borders (`--border`)** | `#D6D3C9` | `#242938` | Crisp 1 px structural grid lines |
+The palette has three base colors. Stone (#F4F3EF), Obsidian (#07080C), and Cobalt (#2645B8) are defined in frontend/src/index.css. Light and dark mode use the same bases, with mixtures for secondary surfaces, borders, muted text, and a lighter cobalt accent in dark mode. The switch, sculpture, cursor trail, and screensaver share these colors.
+
+| Checked pair | Light contrast | Dark contrast |
+|---|---|---|
+| Primary text on page | 18.03:1 | 18.03:1 |
+| Primary text on surface | 16.93:1 | 16.59:1 |
+| Muted text on secondary surface | 7.35:1 | 7.08:1 |
+| Accent on surface | 6.77:1 | 6.62:1 |
+| Text on accent | 7.20:1 | 7.20:1 |
 
 ### Typography (100% Kazakh Cyrillic, Russian & English Parity)
 All selected Google Fonts include full `latin` + `cyrillic` + `cyrillic-ext` coverage (verified against Google Fonts CSS2 API for Kazakh characters `ә, ғ, қ, ң, ө, ұ, ү, һ, і`):

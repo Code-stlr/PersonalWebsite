@@ -27,11 +27,19 @@ export interface CourseGroup {
 }
 
 export interface SiteDictionary {
+  screensaver: { wakeHint: string };
   meta: {
     title: string;
     description: string;
   };
   skipToContent: string;
+  contact: {
+    meta: { title: string; description: string };
+    headline: string;
+    invitation: string;
+    intro: string;
+    profiles: string;
+  };
   nav: {
     projects: string;
     about: string;
@@ -40,11 +48,11 @@ export interface SiteDictionary {
     menuOpen: string;
     menuClose: string;
     langLabel: string;
+    darkTheme: string;
     themeToDark: string;
     themeToLight: string;
   };
   hero: {
-    locationTag: string;
     name: string;
     headlinePrefix: string;
     headlineAccent: string;
@@ -53,7 +61,6 @@ export interface SiteDictionary {
     primaryCta: string;
     secondaryCta: string;
     scrollHint: string;
-    coinSwitchLabel: string;
     sculptureAlt: string;
   };
   projects: {
@@ -75,6 +82,7 @@ export interface SiteDictionary {
     items: ProjectItem[];
   };
   about: {
+    sculptureCredit: string;
     eyebrow: string;
     heading: string;
     manifesto: string;
@@ -97,14 +105,13 @@ export interface SiteDictionary {
       body: string;
     }[];
   };
-  contact: {
-    eyebrow: string;
-    heading: string;
-  };
   footer: {
-    copyright: string;
+    home: string;
+    sitemap: string;
+    elsewhere: string;
+    locationHeading: string;
+    location: string;
     privacyButton: string;
-    coinCredits: string;
     backToTop: string;
   };
   privacy: {
@@ -114,13 +121,8 @@ export interface SiteDictionary {
   };
   notFound: {
     code: string;
-    badge: string;
-    statusTag: string;
-    signalTitle: string;
-    signalNote: string;
     title: string;
     description: string;
     backHome: string;
-    sculptureAlt: string;
   };
 }

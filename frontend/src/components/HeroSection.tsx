@@ -1,35 +1,17 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { ArrowDownRight, ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { ScrambleLink } from './ScrambleLink';
+import { CONTACT_PATH } from '../routes';
 
 const HeroTorsoCanvas = lazy(() => import('../webgl/HeroTorsoCanvas'));
 
-function formatAlmatyTime(): string {
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Almaty',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(new Date());
-  } catch {
-    return '--:--';
-  }
-}
-
-export function HeroSection() {
+export function HeroSection({ pauseSculpture }: { pauseSculpture: boolean }) {
   const { t, theme, reducedMotion } = useApp();
   const runwayRef = useRef<HTMLElement>(null);
   const textColRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
   const scrollPctRef = useRef<HTMLSpanElement>(null);
-  const [almatyTime, setAlmatyTime] = useState<string>(formatAlmatyTime);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setAlmatyTime(formatAlmatyTime()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-
   useEffect(() => {
     const runway = runwayRef.current;
     if (!runway) return;
@@ -37,9 +19,9 @@ export function HeroSection() {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const isMobile = window.innerWidth < 768;
+      const isStacked = window.innerWidth < 1024;
       let next = 0;
-      if (!isMobile) {
+      if (!isStacked) {
         const rect = runway.getBoundingClientRect();
         const span = Math.max(1, rect.height - window.innerHeight);
         next = Math.min(1, Math.max(0, -rect.top / span));
@@ -77,25 +59,24 @@ export function HeroSection() {
     <section
       id="hero"
       ref={runwayRef}
-      className="relative md:min-h-[135vh]"
+      className="relative lg:min-h-[122vh]"
       aria-label={t.hero.name}
     >
       <div
-        className="relative md:sticky md:top-0 min-h-[100svh] md:h-[100dvh] w-full overflow-hidden flex flex-col justify-start md:justify-center pt-24 pb-10 md:py-20 px-4 sm:px-6"
+        className="relative lg:sticky lg:top-0 min-h-[100svh] lg:h-[100dvh] w-full overflow-hidden flex flex-col justify-start lg:justify-center pt-24 pb-10 lg:py-20"
       >
         <div className="pointer-events-none absolute inset-0 z-0">
           <Suspense
             fallback={
-              <div className="w-full h-full flex items-end md:items-center justify-center md:justify-end p-8 font-mono text-xs text-muted">
+              <div className="w-full h-full flex items-end lg:items-center justify-center lg:justify-end p-8 font-mono text-xs text-muted">
                 {t.hero.sculptureAlt}
               </div>
             }
           >
             <HeroTorsoCanvas
               theme={theme}
-              reducedMotion={reducedMotion}
+              reducedMotion={reducedMotion || pauseSculpture}
               ariaLabel={t.hero.sculptureAlt}
-              coinSwitchLabel={t.hero.coinSwitchLabel}
             />
           </Suspense>
         </div>
@@ -104,18 +85,12 @@ export function HeroSection() {
         <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0 z-[1]" />
 
         {/* Left editorial typography column */}
-        <div className="relative z-10 mx-auto w-full max-w-[1200px] pointer-events-none">
+        <div className="relative z-10 site-container pointer-events-none">
           <div
             ref={textColRef}
-            className="w-full md:max-w-[540px] lg:max-w-[580px] space-y-4 sm:space-y-6 pointer-events-auto"
+            className="w-full max-w-[580px] space-y-4 lg:space-y-5 pointer-events-auto"
           >
-            <div className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full border border-line bg-surface/85 backdrop-blur-sm px-3 sm:px-3.5 py-1 sm:py-1.5 font-mono text-[11px] sm:text-xs text-muted">
-              <span className="h-2 w-2 rounded-full bg-accent animate-pulse shrink-0" aria-hidden="true" />
-              <span>{t.hero.locationTag}</span>
-              <span className="text-ink font-medium">{almatyTime}</span>
-            </div>
-
-            <div className="space-y-2.5 sm:space-y-3">
+            <div className="space-y-2.5 lg:space-y-3">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
                 {t.hero.name}
               </p>
@@ -132,21 +107,21 @@ export function HeroSection() {
               {t.hero.intro}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 rounded-full bg-ink text-page px-6 py-3 text-sm font-medium hover:bg-accent hover:text-on-accent transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-2 rounded-full bg-ink text-page px-5 py-3 sm:px-6 text-sm font-medium hover:bg-accent hover:text-on-accent transition-colors min-h-[44px]"
               >
                 <span>{t.hero.primaryCta}</span>
                 <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
               </a>
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/90 backdrop-blur-sm px-6 py-3 text-sm font-medium text-ink hover:border-accent hover:text-accent transition-colors min-h-[44px]"
+              <ScrambleLink
+                href={CONTACT_PATH}
+                label={t.hero.secondaryCta}
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/90 backdrop-blur-sm px-5 py-3 sm:px-6 text-sm font-medium text-ink hover:border-accent hover:text-accent transition-colors min-h-[44px]"
               >
-                <span>{t.hero.secondaryCta}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </ScrambleLink>
             </div>
           </div>
         </div>
@@ -154,9 +129,9 @@ export function HeroSection() {
         {/* Minimal scroll cue aligned cleanly at bottom-left */}
         <div
           ref={scrollCueRef}
-          className="hidden md:block absolute bottom-7 inset-x-0 z-10 px-4 sm:px-6 pointer-events-none"
+          className="hidden lg:block absolute bottom-7 inset-x-0 z-10 pointer-events-none"
         >
-          <div className="mx-auto max-w-[1200px] flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+          <div className="site-container flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
             <span>{t.hero.scrollHint}</span>
             <span className="inline-block w-12 h-px bg-line" aria-hidden="true" />
             <span ref={scrollPctRef}>0%</span>

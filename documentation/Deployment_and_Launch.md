@@ -10,3 +10,5 @@
 | Hosting limitations or known issues | Pending |
 
 The Windows local launcher now handles occupied or reserved ports and opens the actual local URL. This was verified with both defaults unavailable. See [Testing_and_Defects.md](Testing_and_Defects.md).
+
+Set `SITE_URL` to the confirmed public HTTPS origin before running the frontend production build. Vite emits `dist/sitemap.xml` containing the homepage and `/contact/` URLs. The footer provides the human-readable site map. XML generation is verified with a sample origin. Check XML delivery and direct loading of `/contact/` on the public host after deployment.

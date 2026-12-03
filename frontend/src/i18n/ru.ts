@@ -1,6 +1,14 @@
 import type { SiteDictionary } from './types';
 
 export const ru: SiteDictionary = {
+  contact: {
+    meta: { title: 'Контакты | Эхсан Бали', description: 'Свяжитесь с Эхсаном Бали через его публичные профили.' },
+    headline: 'Есть идея для проекта?',
+    invitation: 'Напишите мне.',
+    intro: 'Напишите мне в LinkedIn или Telegram, если хотите обсудить проект или задать вопрос о моей работе.',
+    profiles: 'Публичные профили',
+  },
+  screensaver: { wakeHint: 'Чтобы вернуться, переместите курсор, коснитесь экрана или нажмите клавишу' },
   meta: {
     title: 'Эхсан Бали — Портфолио по разработке ПО и блокчейну',
     description:
@@ -15,11 +23,11 @@ export const ru: SiteDictionary = {
     menuOpen: 'Открыть меню навигации',
     menuClose: 'Закрыть меню навигации',
     langLabel: 'Выбор языка',
+    darkTheme: 'Тёмная тема',
     themeToDark: 'Переключить на тёмную тему',
     themeToLight: 'Переключить на светлую тему',
   },
   hero: {
-    locationTag: 'KBTU · Информационные системы · Алматы',
     name: 'Эхсан Бали',
     headlinePrefix: 'Создаю ',
     headlineAccent: 'надёжные',
@@ -29,8 +37,7 @@ export const ru: SiteDictionary = {
     primaryCta: 'Смотреть проекты',
     secondaryCta: 'Связаться',
     scrollHint: 'Листайте глубже',
-    sculptureAlt: 'Тёмный 3D-бюст, рассыпающийся на частицы с жёлто-зелёными искрами',
-    coinSwitchLabel: 'Показать следующую блокчейн-монету',
+    sculptureAlt: 'Тёмный 3D-бюст, рассыпающийся на частицы с синими искрами',
   },
   projects: {
     eyebrow: '01 / Избранные работы',
@@ -149,6 +156,7 @@ export const ru: SiteDictionary = {
     ],
   },
   about: {
+    sculptureCredit: 'Автор скульптуры',
     eyebrow: '02 / Образование и опыт',
     heading: 'Обо мне и избранные дисциплины',
     manifesto:
@@ -230,14 +238,13 @@ export const ru: SiteDictionary = {
       },
     ],
   },
-  contact: {
-    eyebrow: '04 / Публичные профили',
-    heading: 'Связаться',
-  },
   footer: {
-    copyright: 'Эхсан Бали · Портфолио TSIS #01',
+    home: 'Главная',
+    sitemap: 'Карта сайта',
+    elsewhere: 'Профили',
+    locationHeading: 'Город',
+    location: 'Алматы, Казахстан',
     privacyButton: 'Конфиденциальность и данные',
-    coinCredits: 'Авторы моделей монет',
     backToTop: 'Наверх',
   },
   privacy: {
@@ -252,14 +259,8 @@ export const ru: SiteDictionary = {
   },
   notFound: {
     code: '404',
-    badge: 'HTTP 404 · путь_не_найден',
-    statusTag: 'Неизвестный маршрут',
-    signalTitle: '404 / Резерв',
-    signalNote: 'Контроль маршрутов',
     title: 'Страница не найдена',
-    description: 'Запрошенный адрес отсутствует. Вернитесь на главную страницу портфолио.',
+    description: 'Возможно, страница переехала или ссылка устарела.',
     backHome: 'На главную',
-    sculptureAlt:
-      'Архитектурная сетка с монолитным силуэтом головы со светящимся визором, цифрами 404 и значком статуса',
   },
 };

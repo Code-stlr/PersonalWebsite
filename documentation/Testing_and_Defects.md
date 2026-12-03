@@ -62,3 +62,52 @@ With Windows loopback available, the backend virtual environment's `python -m py
 - `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-start-local.ps1` initially hit the reserved frontend port during fixture setup. After treating that reservation as a valid test condition, Windows PowerShell treated uv's normal stderr progress as a test error. The corrected test merges output in cmd and passes.
 - With port 5173 reserved by Windows and port 8000 occupied by the test, `start.bat` launched Vite and FastAPI on free ports. Both direct and proxied health requests returned HTTP 200. The pre-existing test listener remained reachable, and `netstat` confirmed the two fallback listeners were gone after Enter. Private run logs are under `documentation/private/launcher/8844-8843/`.
 - `npm.cmd run typecheck` and `npm.cmd run build` passed. Vite reported its large vendor-chunk warning. `python -m pytest -q` in the backend virtual environment passed all three tests with the existing Starlette deprecation warning.
+
+### December 3 visual simplification verification
+
+- TypeScript and Vite production build passed. The three FastAPI tests passed with the existing Starlette deprecation warning.
+- In Playwright Chromium, the first pixel probe missed the very short trace while software WebGL was rendering the bust. The probe was moved to the 404, which shares the same cursor component. The next run caught an invalid touch media class that left a blank canvas visible. The revised media rule passed the touch check.
+- Final Chromium run checked the hero and 404 in both desktop themes, actual ring and trail pixels, idle clearing, live reduced-motion changes, touch, and the 404 in English, Russian, and Kazakh at mobile width. The return-home link worked with Enter and touch. The bust loaded and no coin models were requested on desktop. No page errors. Evidence is in the ignored `documentation/private/visual-refinement/` directory.
+
+### December 3 footer, sitemap, and stronger trail
+
+- TypeScript and both Vite build modes passed. With `SITE_URL=https://portfolio.example`, local preview served `/sitemap.xml` as XML with one absolute homepage entry. The default local build left out the sample sitemap. All three FastAPI tests passed.
+- The wall-clock pixel probe was inconsistent with Chromium's rendering delay. A virtual-clock retest found visible tail pixels at 128 ms in both desktop themes and an empty canvas after the idle deadline. Reduced motion and touch disabled the effect.
+- Mobile Chromium verified Kazakh, Russian, and English sitemap headings with no horizontal overflow. Desktop verified five working section targets, four HTTPS profile links, and the privacy dialog's Escape and focus return. Screenshots are in `documentation/private/footer-sitemap/`.
+
+### December 3 spacing and ring-free trail
+
+- TypeScript, production build, and all three backend tests passed. Chromium verified equal header and content gutters and no horizontal overflow at widths 320, 390, 834, and 1440 px. Reviewed hero, footer, and content-section screenshots. The first tablet preview left a large gap above the bust, so the camera framing was tightened on taller stacked screens and captured again.
+- The first smooth-scroll retest measured the page before fonts settled. The repeat after font loading measured the About section at about 88 px, consistent with the native anchor clearance.
+- Virtual-clock pixel checks verified a visible trail core and halo, no cursor ring, and a clean canvas after fade in both themes. The footer has no course label or sculpture link. The attribution remains in About. Screenshots and the local test harness are in the ignored `documentation/private/spacing-pass/`.
+
+### December 3 case study dialog
+
+- The owner's screenshots showed the fixed header and About section covering the old dialog. Its parent was the Projects stacking context, and the dialog's scroll events could reach Lenis.
+- TypeScript, Vite production build, and all three backend tests passed. Chromium verified the native modal layer and backdrop in both themes. Scrolling to the end of the detail pane or wheeling over the backdrop kept the page fixed. The title and Close stayed in place. The detail scrollbar occupied no space.
+- Chromium verified keyboard scrolling with Home and PageDown, Escape, focus restoration, and backdrop click dismissal. The first mobile automation used a rapid synthetic flick and its immediate tap was consumed while scrolling. The paced swipe and Close tap passed on retest. The harness and screenshots are under ignored `documentation/private/case-study/`.
+
+### December 3 idle screensaver
+
+- TypeScript, production build, and all three backend tests passed. Chromium virtual-clock tests verified the 60-second threshold, timer reset on activity, monogram movement and collision colors, resize bounds, and the localized wake hint in all three languages.
+- Tested Escape, mouse movement, wheel, click, and touch dismissal. The wake wheel kept the page position and the wake click did not activate the theme control beneath the overlay. Tested the reduced-motion preference, focus loss, and case study dialog guard. An initial timing probe advanced the clock before the case study restored focus, which reset the idle timer. The test passed after allowing the restore frame to run first.
+- Light mobile and dark desktop captures are in the ignored `documentation/private/idle-screensaver/` directory.
+
+### December 3 language and theme controls
+
+- TypeScript, production build, and all three backend tests passed. Chromium verified all three language choices, native labels, document language and title updates, keyboard selection, Escape and focus restoration, and dismissal on outside clicks.
+- Screenshots revealed that the dropdown sat close to the header edge. The updated gap was verified at 320 and 390 px on touch, and at 768 and 1280 px on desktop. Also checked that opening the mobile language dropdown closes the mobile navigation.
+- Both language and theme persisted across reloads. Chromium verified the theme switch's checked state, 28 px thumb travel, keyboard toggle, and reduced-motion behavior. Private evidence is in `documentation/private/header-controls/`.
+
+### December 3 Contact page and CTA animation
+
+- TypeScript, production build, and all three backend tests passed. A build with a sample `SITE_URL` produced sitemap entries for the homepage and `/contact/`.
+- Desktop and mobile Chromium verified Contact links, direct loads with and without a trailing slash, browser Back, homepage section links, the real 404, three localized Contact titles and headings, and no overflow at 320 px. The page's contact destinations are the existing approved public profiles.
+- Mouse hover and keyboard focus briefly scramble visible CTA letters. The original accessible name and button width remain stable. Under reduced motion, the effect stays off. Verified theme switching on the Contact route. Private screenshots and source video frames are in `documentation/private/contact-page/`.
+- Timing retest after owner feedback. The production build passed. Chromium's virtual clock verified that the effect remains visible at 375 ms, resolves at 385 ms, and stays off under reduced motion.
+- Half-second timing retest. The production build passed. Chromium verified that the effect remained visible at 487 ms, resolved at 497 ms, and stayed off under reduced motion.
+
+### December 3 three-color palette
+
+- TypeScript, production build, and the three backend tests passed. The source scan found only three six-digit color literals in application source. Chromium verified ten theme text contrast pairs from 6.62:1 to 18.03:1.
+- Rendered the sculpture in both modes without shader errors, verified the dark cursor's blue pixels and the screensaver's changed color after a bounce, and reviewed Home and Contact screenshots. Native-language bust descriptions now refer to blue sparks. Private evidence is in `documentation/private/three-color-palette/`.

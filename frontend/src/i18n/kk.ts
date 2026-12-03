@@ -1,6 +1,14 @@
 import type { SiteDictionary } from './types';
 
 export const kk: SiteDictionary = {
+  contact: {
+    meta: { title: 'Байланыс | Ехсан Бали', description: 'Ехсан Балимен ашық профильдері арқылы байланысыңыз.' },
+    headline: 'Жоба ойыңызда бар ма?',
+    invitation: 'Хабарласыңыз.',
+    intro: 'Жоба туралы сөйлескіңіз келсе немесе жұмысыма қатысты сұрағыңыз болса, LinkedIn не Telegram арқылы жазыңыз.',
+    profiles: 'Ашық профильдер',
+  },
+  screensaver: { wakeHint: 'Қайту үшін тінтуірді қозғаңыз, экранды түртіңіз немесе пернені басыңыз' },
   meta: {
     title: 'Ехсан Бали — Бағдарламалық жасақтама және блокчейн портфолиосы',
     description:
@@ -15,11 +23,11 @@ export const kk: SiteDictionary = {
     menuOpen: 'Мәзірді ашу',
     menuClose: 'Мәзірді жабу',
     langLabel: 'Тілді таңдау',
+    darkTheme: 'Қараңғы тақырып',
     themeToDark: 'Қараңғы тақырыпқа ауысу',
     themeToLight: 'Жарық тақырыпқа ауысу',
   },
   hero: {
-    locationTag: 'ҚБТУ · Ақпараттық жүйелер · Алматы',
     name: 'Ехсан Бали',
     headlinePrefix: 'Қозғалыстағы ',
     headlineAccent: 'сенімді',
@@ -29,8 +37,7 @@ export const kk: SiteDictionary = {
     primaryCta: 'Жобаларды көру',
     secondaryCta: 'Байланысу',
     scrollHint: 'Төмен жылжытыңыз',
-    sculptureAlt: 'Сары-жасыл ұшқын шашып, бөлшектерге ыдырайтын қара сұр 3D мүсін',
-    coinSwitchLabel: 'Келесі блокчейн монетасын көрсету',
+    sculptureAlt: 'Көк ұшқын шашып, бөлшектерге ыдырайтын қара сұр 3D мүсін',
   },
   projects: {
     eyebrow: '01 / Таңдаулы жобалар',
@@ -148,6 +155,7 @@ export const kk: SiteDictionary = {
     ],
   },
   about: {
+    sculptureCredit: 'Мүсін авторы',
     eyebrow: '02 / Білім және тәжірибе',
     heading: 'Мен туралы және таңдаулы пәндер',
     manifesto:
@@ -229,15 +237,14 @@ export const kk: SiteDictionary = {
       },
     ],
   },
-  contact: {
-    eyebrow: '04 / Ашық арналар',
-    heading: 'Байланыс',
-  },
   footer: {
-    copyright: 'Ехсан Бали · TSIS #01 Портфолиосы',
+    home: 'Басты бет',
+    sitemap: 'Сайт картасы',
+    elsewhere: 'Профильдер',
+    locationHeading: 'Қала',
+    location: 'Алматы, Қазақстан',
     privacyButton: 'Құпиялылық және деректер',
-    coinCredits: 'Монета модельдерінің авторлары',
-    backToTop: 'Жоғары',
+    backToTop: 'Жоғарыға',
   },
   privacy: {
     title: 'Құпиялылық және деректерді өңдеу',
@@ -251,14 +258,8 @@ export const kk: SiteDictionary = {
   },
   notFound: {
     code: '404',
-    badge: 'HTTP 404 · жол_табылмады',
-    statusTag: 'Белгісіз бағыт',
-    signalTitle: '404 / Қосалқы',
-    signalNote: 'Бағыт қорғанысы',
     title: 'Бет табылмады',
-    description: 'Сұралған мекенжай бұл портфолиода жоқ. Негізгі бетке оралыңыз.',
+    description: 'Беттің мекенжайы өзгерген немесе сілтеме ескірген болуы мүмкін.',
     backHome: 'Негізгі бетке',
-    sculptureAlt:
-      'Жарқыраған визоры бар монолитті бас сұлбасы, 404 сандары және мәртебе белгішесі орналасқан архитектуралық тор',
   },
 };

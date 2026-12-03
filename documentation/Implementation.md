@@ -29,6 +29,29 @@
 - The footer links to creator and license credits in all three site languages. The supplied Bitcoin model is CC BY-NC 4.0. The other two are CC BY 4.0.
 - The shoulder refinement anchors the coin above the bust's screen-right shoulder and projects the click target with it. The material uses a charcoal and lime palette while retaining the supplied model relief and texture contrast.
 
+## December 3 visual simplification
+
+- Removed the shoulder coin models, hit target, credits, and hero clock pill. The bust keeps its original framing and head tracking, and its attribution is now linked from the footer.
+- Replaced the grid, visor, and status badges on the 404 with a type-led layout and a single localized home link.
+- Reviewed both supplied screen recordings. The second clip's hollow ring suits the existing particle bust. The adapted effect adds an 85 ms trace, clears the ring by 230 ms, and uses a single 2D canvas with no animation frames once idle. It leaves the native pointer available.
+
+## December 3 footer and trail refinement
+
+- Increased ring and stroke width, added an outlining stroke for contrast, and extended the 2D trace to 220 ms with a 180 px visual limit. The 350 ms ring fades and the animation loop stops when idle.
+- The new footer groups internal site links, existing public profiles, and Almaty by role. Its headings and site links are in all three dictionaries. The home link, privacy dialog with returned focus, sculpture credit, and back-to-top link are available in the updated layout.
+- Vite generates a single canonical homepage entry in `sitemap.xml` from a configured public HTTPS origin. See [Deployment_and_Launch.md](Deployment_and_Launch.md).
+
+## December 3 spacing refinement
+
+- The header, hero, content sections, and footer share responsive gutters. Project, About, and Interests share section padding and card spacing. The hero stacks below 1024 px, and tall stacked screens frame the bust closer to the copy. Lenis, native anchor links, and 404-to-home section routing use the same clearance through `scroll-margin-top`.
+- Removed the cursor ring and strengthened the existing tapered trace with a wider outline and translucent halo. The trace retains its 220 ms duration and 180 px limit.
+- The footer uses the existing localized name without the assignment label. Sculpture attribution remains accessible from About.
+
+## December 3 idle screensaver
+
+- The screensaver uses the portfolio's EB mark and theme colors with a localized wake hint. An inactivity deadline checks for 60 seconds without input. While idle, the mark moves in both axes and changes colors on edge collisions. Resizing clamps its position to the viewport.
+- Activity, blur, and visibility changes dismiss the overlay and stop its animation. Reduced motion and open dialogs prevent activation. The existing hero animation pauses and the cursor trail unmounts while the overlay is shown.
+
 ## Defects Caught & Resolved During T4 / M1 Build
 1. **`@types/react-dom@^18.3.18` not found on npm:** Updated `@types/react` and `@types/react-dom` to `^18.3.0`; `npm install` completed with `0 vulnerabilities`.
 2. **Vite chunk-split warning on `HeroTorsoCanvas.tsx`:** `COINS` was imported statically from `HeroTorsoCanvas.tsx` in `HeroSection.tsx`, preventing lazy chunk splitting. Moved `COINS` to `src/i18n/index.ts`; Vite cleanly emitted `HeroTorsoCanvas` (`16.39 kB`) and `vendor-three` (`463.26 kB`) as separate lazy chunks.

@@ -49,3 +49,48 @@
 
 - The milestone bundles the GLB hero and interactive shoulder coins, trilingual footer and 404 updates, and Windows launcher with automatic fallback ports. TypeScript, the production build, and all three backend tests passed.
 - The portfolio source, model attributions, and public assessment notes are part of the milestone. The exact AI transcripts and private evidence stay in the ignored local paths.
+
+## 2026-12-03 visual simplification
+
+- In the working tree, the hero drops the shoulder coins and clock pill. The 404 uses a large error code, localized copy, and a home link. The site's 2D cursor ring and short trace replace the earlier smoke layer.
+- See [Testing_and_Defects.md](Testing_and_Defects.md) for the browser checks. The supplied clip frame samples and local screenshots are in the ignored `documentation/private/visual-refinement/` directory.
+
+## 2026-12-03 footer and sitemap
+
+- The current working tree has a brighter, longer cursor trail and a responsive footer with a trilingual navigation sitemap, approved public profiles, and city-level location. Privacy and sculpture credits remain in the footer utility row.
+- The production build emits `sitemap.xml` when `SITE_URL` is set to the public HTTPS origin. XML delivery was verified locally with a sample origin. The live origin and deployed check are pending.
+
+## 2026-12-03 spacing and cursor cleanup
+
+- The footer shows the owner's name without the course label. The sculpture attribution link moved to About. The mouse trace keeps its 220 ms lifetime and 180 px path with a brighter center and soft halo. The cursor ring is gone.
+- Shared gutters, section spacing, and anchor clearance align the portfolio. The hero and featured project stack their content on tablets. Preview screenshots are under the ignored `documentation/private/spacing-pass/` directory.
+
+## 2026-12-03 case study dialog
+
+- Project details use the browser's modal layer above the header and all sections. The title and Close stay visible while the detail pane scrolls with its scrollbar hidden. The page is locked while the case study is open.
+- Desktop wheel and keyboard scrolling, mobile touch, Escape, backdrop and button dismissals, and return focus passed in Chromium. See [Testing_and_Defects.md](Testing_and_Defects.md).
+
+## 2026-12-03 idle screensaver
+
+- After 60 seconds of inactivity, the EB monogram bounces off the viewport edges and changes color. Mouse, touch, keyboard, and wheel activity return to the same page position. The wake hint is localized in all three languages.
+- The mode stays off during reduced motion and open dialogs. It dismisses when the page loses focus and pauses the bust animation while shown. See [Testing_and_Defects.md](Testing_and_Defects.md).
+
+## 2026-12-03 header controls
+
+- The header uses a globe dropdown with native names and a selected check for Kazakh, Russian, and English. The theme control uses a blue sun on the left and a gold moon on the right.
+- Preference persistence, keyboard focus, and mobile interaction passed in Chromium. The dropdown stays inside the viewport down to 320 px. Both theme previews are under ignored `documentation/private/header-controls/`.
+
+## 2026-12-03 dedicated Contact page
+
+- Header Contact, the hero's Get in Touch action, and the footer sitemap point to `/contact/`. The page uses the portfolio's serif typography and theme, with existing public profiles and LinkedIn and Telegram buttons. The three locales include Contact-specific headings and metadata.
+- The contact actions briefly scramble their visible letters on hover or keyboard focus. The accessible labels and control widths stay stable. The animation stays off with reduced motion. Verified direct loads, mobile navigation, home anchors, and history. The sitemap includes the new route when built with `SITE_URL`.
+- The letter scramble now runs for about half a second (497 ms). Verified the timing in Chromium.
+
+## 2026-12-03 three-color palette
+
+- The palette now has three bases across both themes: Warm Stone `#F4F3EF`, Obsidian `#07080C`, and Cobalt `#2645B8`. Surfaces, dividers, and muted text derive from these anchors. The switch, hero, cursor trail, and screensaver use the same palette.
+- Chromium verified text contrast in both themes and the WebGL and motion effects. Screenshots are in ignored `documentation/private/three-color-palette/`.
+
+## 2026-12-03 portfolio interaction milestone
+
+- This milestone includes the Contact page, updated navigation and sitemap, accessible project dialogs, idle screensaver, and three-color theme. The revised source and assessment notes are included in the repository milestone. Exact AI transcripts and preview files are stored in the ignored local evidence paths.

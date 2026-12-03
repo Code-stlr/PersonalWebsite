@@ -8,30 +8,30 @@ import { AboutSection } from './components/AboutSection';
 import { InterestsSection } from './components/InterestsSection';
 import { ContactFooterSection } from './components/ContactFooterSection';
 import { NotFoundView } from './components/NotFoundView';
+import { IdleScreensaver, useIdleScreensaver } from './components/IdleScreensaver';
+import { ContactPage } from './components/ContactPage';
+import { getPage } from './routes';
 
-const SmokeTrailCanvas = lazy(() => import('./webgl/SmokeTrailCanvas'));
-
-function isRootPath(pathname: string): boolean {
-  return pathname === '/' || pathname === '/index.html';
-}
+const CursorTrail = lazy(() => import('./components/CursorTrail'));
 
 function PortfolioShell() {
   const { t, theme, reducedMotion } = useApp();
-  const [notFound, setNotFound] = useState<boolean>(() => !isRootPath(window.location.pathname));
-  const [pendingHash, setPendingHash] = useState<string | null>(null);
+  const screensaverActive = useIdleScreensaver(reducedMotion);
+  const [page, setPage] = useState(() => getPage(window.location.pathname));
+  const [pendingHash, setPendingHash] = useState<string | null>(() => page === 'home' ? window.location.hash || null : null);
 
   useEffect(() => {
     const onPopState = () => {
-      const nextNotFound = !isRootPath(window.location.pathname);
-      setNotFound(nextNotFound);
-      setPendingHash(!nextNotFound && window.location.hash ? window.location.hash : null);
+      const nextPage = getPage(window.location.pathname);
+      setPage(nextPage);
+      setPendingHash(nextPage === 'home' && window.location.hash ? window.location.hash : null);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   useEffect(() => {
-    if (reducedMotion || notFound) return;
+    if (reducedMotion || page !== 'home') return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     const lenis = new Lenis({
@@ -47,7 +47,7 @@ function PortfolioShell() {
       const target = document.querySelector<HTMLElement>(hash);
       if (!target) return;
       e.preventDefault();
-      lenis.scrollTo(target, { offset: hash === '#hero' ? 0 : -88, duration: 0.95 });
+      lenis.scrollTo(target, { duration: 0.95 });
     };
     document.addEventListener('click', onAnchorClick);
 
@@ -63,10 +63,10 @@ function PortfolioShell() {
       cancelAnimationFrame(raf);
       lenis.destroy();
     };
-  }, [reducedMotion, notFound]);
+  }, [reducedMotion, page]);
 
   useEffect(() => {
-    if (notFound || !pendingHash) return;
+    if (page !== 'home' || !pendingHash) return;
     let raf1 = 0;
     let raf2 = 0;
     raf1 = requestAnimationFrame(() => {
@@ -76,9 +76,8 @@ function PortfolioShell() {
             ? document.getElementById(pendingHash.slice(1))
             : null;
         if (target) {
-          const top = target.getBoundingClientRect().top + window.scrollY - 88;
-          window.scrollTo({
-            top: Math.max(0, top),
+          target.scrollIntoView({
+            block: 'start',
             behavior: reducedMotion ? 'auto' : 'smooth',
           });
         }
@@ -89,12 +88,12 @@ function PortfolioShell() {
       cancelAnimationFrame(raf1);
       cancelAnimationFrame(raf2);
     };
-  }, [notFound, pendingHash, reducedMotion]);
+  }, [page, pendingHash, reducedMotion]);
 
   const resetHome = () => {
     window.history.pushState({}, '', '/');
     setPendingHash(null);
-    setNotFound(false);
+    setPage('home');
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
@@ -102,7 +101,7 @@ function PortfolioShell() {
     const cleanHash = hash && hash !== '#hero' ? hash : null;
     window.history.pushState({}, '', cleanHash ? `/${cleanHash}` : '/');
     setPendingHash(cleanHash);
-    setNotFound(false);
+    setPage('home');
     if (!cleanHash) {
       window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
     }
@@ -119,27 +118,32 @@ function PortfolioShell() {
 
       <div className="grain-overlay" aria-hidden="true" />
 
-      {!reducedMotion && (
+      {!reducedMotion && !screensaverActive && (
         <Suspense fallback={null}>
-          <SmokeTrailCanvas theme={theme} reducedMotion={reducedMotion} />
+          <CursorTrail theme={theme} />
         </Suspense>
       )}
 
-      <Header onNavigateHome={notFound ? navigateHome : undefined} />
+      <Header onContactPage={page === 'contact'} onNavigateHome={page === 'notFound' ? navigateHome : undefined} />
 
-      {notFound ? (
+      {page === 'notFound' ? (
         <NotFoundView onReset={resetHome} />
       ) : (
         <>
-          <main id="main-content">
-            <HeroSection />
-            <ProjectsSection />
-            <AboutSection />
-            <InterestsSection />
-          </main>
-          <ContactFooterSection />
+          {page === 'contact' ? (
+            <ContactPage />
+          ) : (
+            <main id="main-content">
+              <HeroSection pauseSculpture={screensaverActive} />
+              <ProjectsSection />
+              <AboutSection />
+              <InterestsSection />
+            </main>
+          )}
+          <ContactFooterSection onContactPage={page === 'contact'} />
         </>
       )}
+      {screensaverActive && <IdleScreensaver />}
     </div>
   );
 }

@@ -1,86 +1,81 @@
 import { lazy, Suspense, useRef, useState } from 'react';
-import { ArrowUp, ExternalLink } from 'lucide-react';
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PUBLIC_PROFILES } from '../data/profiles';
+import { CONTACT_PATH } from '../routes';
 
 const PrivacyModal = lazy(() => import('./PrivacyModal'));
+const groupHeadingClass = 'mb-3 font-mono text-sm text-muted';
+const linkClass = 'inline-flex min-h-11 items-center gap-1.5 text-base text-ink transition-colors hover:text-accent md:min-h-9';
 
-export function ContactFooterSection() {
+export function ContactFooterSection({ onContactPage }: { onContactPage: boolean }) {
   const { t } = useApp();
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const privacyTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const sitemap = [
+    { href: '#hero', label: t.footer.home },
+    { href: '#projects', label: t.nav.projects },
+    { href: '#about', label: t.nav.about },
+    { href: '#interests', label: t.nav.interests },
+    { href: CONTACT_PATH, label: t.nav.contact },
+  ];
 
   return (
-    <footer
-      id="contact"
-      className="relative z-20 scroll-mt-24 sm:scroll-mt-28 border-t border-line bg-page px-4 sm:px-6 pt-20 pb-12"
-    >
-      <div className="mx-auto max-w-[1200px] space-y-14">
-        <div className="space-y-3 max-w-2xl">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-            {t.contact.eyebrow}
-          </p>
-          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-ink">
-            {t.contact.heading}
-          </h2>
-        </div>
+    <footer id="contact" className="relative z-20 site-anchor border-t border-line bg-surface">
+      <div className="site-container">
+        <div className="grid grid-cols-2 gap-x-[var(--card-gap)] gap-y-[var(--section-gap)] py-[var(--section-gap)] md:grid-cols-[1fr_1fr_1.35fr] md:gap-x-12">
+          <nav aria-labelledby="footer-sitemap-heading">
+            <h2 id="footer-sitemap-heading" className={groupHeadingClass}>{t.footer.sitemap}</h2>
+            <ul>
+              {sitemap.map(({ href, label }) => (
+                <li key={href}><a className={linkClass} href={onContactPage && href.startsWith('#') ? '/' + href : href}>{label}</a></li>
+              ))}
+            </ul>
+          </nav>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {PUBLIC_PROFILES.map((profile) => (
-            <a
-              key={profile.id}
-              href={profile.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${profile.label} — ${profile.handle}`}
-              className="group flex flex-col justify-between rounded-3xl border border-line bg-surface p-6 hover:border-accent transition-colors min-h-[120px]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs uppercase tracking-wider text-muted">
-                  {profile.label}
-                </span>
-                <ExternalLink
-                  className="h-4 w-4 text-muted group-hover:text-accent transition-colors"
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="mt-4">
-                <p className="text-lg font-semibold text-ink group-hover:text-accent transition-colors">
-                  {profile.handle}
-                </p>
-              </div>
-            </a>
-          ))}
+          <section id="contact-links" aria-labelledby="footer-profiles-heading" className="site-anchor">
+            <h2 id="footer-profiles-heading" className={groupHeadingClass}>{t.footer.elsewhere}</h2>
+            <ul>
+              {PUBLIC_PROFILES.map(({ id, label, handle, url }) => (
+                <li key={id}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label + ' (' + handle + ')'}
+                    className={linkClass}
+                  >
+                    {label}
+                    <ArrowUpRight className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-labelledby="footer-location-heading" className="col-span-2 md:col-span-1">
+            <h2 id="footer-location-heading" className={groupHeadingClass}>{t.footer.locationHeading}</h2>
+            <p className="inline-flex min-h-11 items-center text-base text-ink md:min-h-9">{t.footer.location}</p>
+          </section>
         </div>
 
         <div
           id="privacy"
-          className="pt-8 border-t border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted"
+          className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line py-3 sm:py-4 text-sm text-muted"
         >
-          <p className="font-mono">{t.footer.copyright}</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              ref={privacyTriggerRef}
-              type="button"
-              onClick={() => setPrivacyOpen(true)}
-              className="font-mono underline underline-offset-4 hover:text-ink transition-colors py-1"
-            >
-              {t.footer.privacyButton}
-            </button>
-            <a
-              href={`${import.meta.env.BASE_URL}coins/attribution.txt`}
-              className="font-mono underline underline-offset-4 hover:text-ink transition-colors py-1"
-            >
-              {t.footer.coinCredits}
-            </a>
-            <a
-              href="#hero"
-              className="inline-flex items-center gap-1 font-mono hover:text-ink transition-colors py-1"
-            >
-              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t.footer.backToTop}</span>
-            </a>
-          </div>
+          <p className="w-full font-mono sm:w-auto">{t.hero.name}</p>
+          <button
+            ref={privacyTriggerRef}
+            type="button"
+            onClick={() => setPrivacyOpen(true)}
+            className="min-h-11 py-2 text-left hover:text-ink"
+          >
+            {t.footer.privacyButton}
+          </button>
+          <a href={onContactPage ? '#main-content' : '#hero'} className="inline-flex min-h-11 items-center gap-1.5 text-ink hover:text-accent sm:ml-auto">
+            {t.footer.backToTop}
+            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         </div>
       </div>
 

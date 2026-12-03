@@ -32,10 +32,10 @@ export function ProjectsSection() {
   return (
     <section
       id="projects"
-      className="relative z-20 scroll-mt-24 sm:scroll-mt-28 rounded-t-[2rem] sm:rounded-t-[2.75rem] border-t border-line bg-surface px-4 sm:px-6 py-20 sm:py-28"
+      className="relative z-20 site-anchor section-spacing rounded-t-[2rem] sm:rounded-t-[2.75rem] border-t border-line bg-surface"
     >
-      <div className="mx-auto max-w-[1200px]">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-line">
+      <div className="site-container">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-[var(--card-gap)] pb-[var(--section-gap)] border-b border-line">
           <div className="space-y-3 max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
               {t.projects.eyebrow}
@@ -72,7 +72,7 @@ export function ProjectsSection() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="mt-[var(--section-gap)] grid grid-cols-1 md:grid-cols-2 gap-[var(--card-gap)]">
           {visibleProjects.map((project, idx) => {
             const isLead = project.id === 'ensopay' && activeCategory === 'all';
             return (
@@ -83,13 +83,13 @@ export function ProjectsSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.55, delay: reducedMotion ? 0 : idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className={`group flex flex-col justify-between rounded-3xl border border-line bg-page/60 p-6 sm:p-8 hover:border-accent/60 transition-colors ${
+                className={`group flex flex-col justify-between rounded-3xl border border-line bg-page/60 p-[var(--card-padding)] hover:border-accent/60 transition-colors ${
                   isLead ? 'md:col-span-2' : ''
                 }`}
               >
                 {isLead ? (
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-stretch">
-                    <div className="md:col-span-7 flex flex-col justify-between space-y-5">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-[var(--card-gap)] lg:gap-8 items-stretch">
+                    <div className="lg:col-span-7 flex flex-col justify-between space-y-5">
                       <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-mono text-xs text-muted">
@@ -121,7 +121,7 @@ export function ProjectsSection() {
                       </div>
                     </div>
 
-                    <div className="md:col-span-5 flex flex-col justify-between gap-5 rounded-2xl border border-line bg-surface/85 p-5 sm:p-6">
+                    <div className="lg:col-span-5 flex flex-col justify-between gap-5 rounded-2xl border border-line bg-surface/85 p-5 sm:p-6">
                       <div className="space-y-4">
                         <div>
                           <p className="font-mono text-[11px] uppercase tracking-wider text-accent mb-1">

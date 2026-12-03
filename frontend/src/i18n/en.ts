@@ -1,6 +1,14 @@
 import type { SiteDictionary } from './types';
 
 export const en: SiteDictionary = {
+  contact: {
+    meta: { title: 'Contact | Ehsan Bali', description: 'Connect with Ehsan Bali through his public profiles.' },
+    headline: 'Have a project in mind?',
+    invitation: 'Get in touch.',
+    intro: 'Reach out on LinkedIn or Telegram if you’d like to talk about a project or ask about my work.',
+    profiles: 'Public profiles',
+  },
+  screensaver: { wakeHint: 'Move, tap, or press a key to return' },
   meta: {
     title: 'Ehsan Bali — Software & Blockchain Portfolio',
     description:
@@ -15,11 +23,11 @@ export const en: SiteDictionary = {
     menuOpen: 'Open navigation menu',
     menuClose: 'Close navigation menu',
     langLabel: 'Select language',
+    darkTheme: 'Dark theme',
     themeToDark: 'Switch to dark theme',
     themeToLight: 'Switch to light theme',
   },
   hero: {
-    locationTag: 'KBTU · Information Systems · Almaty',
     name: 'Ehsan Bali',
     headlinePrefix: 'Engineering ',
     headlineAccent: 'resilient',
@@ -29,8 +37,7 @@ export const en: SiteDictionary = {
     primaryCta: 'View Projects',
     secondaryCta: 'Get in Touch',
     scrollHint: 'Scroll deeper',
-    sculptureAlt: 'Charcoal 3D bust dissolving into particles with yellow-green sparks',
-    coinSwitchLabel: 'Show the next blockchain coin',
+    sculptureAlt: 'Charcoal 3D bust dissolving into particles with blue sparks',
   },
   projects: {
     eyebrow: '01 / Selected Work',
@@ -147,6 +154,7 @@ export const en: SiteDictionary = {
     ],
   },
   about: {
+    sculptureCredit: 'Sculpture credit',
     eyebrow: '02 / Background & Learning',
     heading: 'About & Selected Coursework',
     manifesto:
@@ -228,15 +236,14 @@ export const en: SiteDictionary = {
       },
     ],
   },
-  contact: {
-    eyebrow: '04 / Public Channels',
-    heading: 'Connect',
-  },
   footer: {
-    copyright: 'Ehsan Bali · TSIS #01 Portfolio',
+    home: 'Home',
+    sitemap: 'Sitemap',
+    elsewhere: 'Elsewhere',
+    locationHeading: 'Based in',
+    location: 'Almaty, Kazakhstan',
     privacyButton: 'Privacy & Local Preferences',
-    coinCredits: 'Coin model credits',
-    backToTop: 'Top',
+    backToTop: 'Back to top',
   },
   privacy: {
     title: 'Privacy & Data Handling',
@@ -250,14 +257,8 @@ export const en: SiteDictionary = {
   },
   notFound: {
     code: '404',
-    badge: 'HTTP 404 · route_missing',
-    statusTag: 'Unknown route',
-    signalTitle: '404 / Fallback',
-    signalNote: 'Client route guard',
-    title: 'Route not found',
-    description: 'The requested path does not exist on this portfolio. Return to the main showcase.',
-    backHome: 'Back to Home',
-    sculptureAlt:
-      'Architectural grid featuring a monolithic head silhouette with a luminous visor, spaced 404 digits, and status badge',
+    title: 'Page not found',
+    description: 'This page may have moved or the link may be out of date.',
+    backHome: 'Back to home',
   },
 };

@@ -53,9 +53,9 @@ export function AboutSection() {
   };
 
   return (
-    <section id="about" className="relative z-20 scroll-mt-24 sm:scroll-mt-28 border-t border-line bg-page px-4 sm:px-6 py-20 sm:py-28">
-      <div className="mx-auto max-w-[1200px] space-y-14">
-        <div className="space-y-4">
+    <section id="about" className="relative z-20 site-anchor section-spacing border-t border-line bg-page">
+      <div className="site-container space-y-[var(--section-gap)]">
+        <div className="space-y-3">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
             {t.about.eyebrow}
           </p>
@@ -85,14 +85,14 @@ export function AboutSection() {
         </p>
 
         {/* Education Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--card-gap)]">
+          <div className="rounded-3xl border border-line bg-surface p-[var(--card-padding)] space-y-2">
             <p className="font-mono text-xs uppercase tracking-wider text-muted">
               {t.about.universityLabel}
             </p>
             <p className="text-lg sm:text-xl font-medium text-ink">{t.about.universityValue}</p>
           </div>
-          <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 space-y-2">
+          <div className="rounded-3xl border border-line bg-surface p-[var(--card-padding)] space-y-2">
             <p className="font-mono text-xs uppercase tracking-wider text-muted">
               {t.about.schoolLabel}
             </p>
@@ -101,7 +101,7 @@ export function AboutSection() {
         </div>
 
         {/* Interactive Coursework Explorer */}
-        <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8 space-y-6">
+        <div className="rounded-3xl border border-line bg-surface p-[var(--card-padding)] space-y-6">
           <div className="space-y-2">
             <h3 className="text-xl sm:text-2xl font-semibold text-ink">{t.about.courseworkHeading}</h3>
             <p className="text-sm text-muted">{t.about.courseworkHint}</p>
@@ -140,7 +140,7 @@ export function AboutSection() {
             id={`course-panel-${selectedGroup.id}`}
             role="tabpanel"
             aria-labelledby={`course-tab-${selectedGroup.id}`}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-line"
+            className="grid grid-cols-1 md:grid-cols-3 gap-[var(--card-gap)] pt-4 border-t border-line"
           >
             <div className="md:col-span-2 flex flex-wrap gap-2.5 content-start">
               {selectedGroup.courses.map((course) => (
@@ -161,6 +161,12 @@ export function AboutSection() {
             </div>
           </div>
         </div>
+        <a
+          href={import.meta.env.BASE_URL + 'bust-attribution.txt'}
+          className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-ink"
+        >
+          {t.about.sculptureCredit}
+        </a>
       </div>
     </section>
   );

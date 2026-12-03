@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { LOCALES, LOCALE_LABELS } from '../i18n';
+import { LanguageSelector } from './LanguageSelector';
+import { ScrambleLink } from './ScrambleLink';
+import { CONTACT_PATH } from '../routes';
 
 export interface HeaderProps {
+  onContactPage: boolean;
   onNavigateHome?: (hash?: string) => void;
 }
 
-export function Header({ onNavigateHome }: HeaderProps) {
-  const { locale, setLocale, t, theme, toggleTheme } = useApp();
+export function Header({ onContactPage, onNavigateHome }: HeaderProps) {
+  const { t, theme, toggleTheme } = useApp();
+  const dark = theme === 'dark';
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -29,14 +33,13 @@ export function Header({ onNavigateHome }: HeaderProps) {
     { href: '#projects', label: t.nav.projects },
     { href: '#about', label: t.nav.about },
     { href: '#interests', label: t.nav.interests },
-    { href: '#contact', label: t.nav.contact },
   ];
 
   return (
-    <header className="fixed top-4 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
-      <div className="mx-auto max-w-[1200px] flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full bg-surface/85 backdrop-blur-md border border-line shadow-sm pointer-events-auto">
+    <header className="fixed top-4 inset-x-0 z-50 pointer-events-none">
+      <div className="site-container flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full bg-surface/85 backdrop-blur-md border border-line shadow-sm pointer-events-auto">
         <a
-          href="#hero"
+          href={onContactPage ? '/' : '#hero'}
           onClick={(e) => {
             if (onNavigateHome) {
               e.preventDefault();
@@ -52,11 +55,11 @@ export function Header({ onNavigateHome }: HeaderProps) {
           <span className="hidden sm:inline">{t.hero.name}</span>
         </a>
 
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-6 text-sm text-muted">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-3 lg:gap-6 text-sm text-muted">
           {navLinks.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={onContactPage ? '/' + link.href : link.href}
               onClick={(e) => {
                 if (onNavigateHome) {
                   e.preventDefault();
@@ -68,41 +71,33 @@ export function Header({ onNavigateHome }: HeaderProps) {
               {link.label}
             </a>
           ))}
+          <ScrambleLink
+            href={CONTACT_PATH}
+            label={t.nav.contact}
+            aria-current={onContactPage ? 'page' : undefined}
+            className="py-1 transition-colors hover:text-ink aria-[current=page]:text-ink"
+          />
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div
-            role="group"
-            aria-label={t.nav.langLabel}
-            className="inline-flex items-center rounded-full border border-line bg-surface-alt p-0.5"
-          >
-            {LOCALES.map((code) => {
-              const active = locale === code;
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setLocale(code)}
-                  aria-pressed={active}
-                  className={`px-2 sm:px-2.5 py-1 rounded-full font-mono text-[10px] sm:text-[11px] font-medium transition-colors ${
-                    active
-                      ? 'bg-ink text-page'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  {LOCALE_LABELS[code]}
-                </button>
-              );
-            })}
-          </div>
+          <LanguageSelector onOpen={() => setMenuOpen(false)} />
 
           <button
             type="button"
+            role="switch"
+            aria-checked={dark}
+            aria-label={t.nav.darkTheme}
+            title={dark ? t.nav.themeToLight : t.nav.themeToDark}
             onClick={toggleTheme}
-            aria-label={theme === 'dark' ? t.nav.themeToLight : t.nav.themeToDark}
-            className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-line bg-surface-alt text-ink hover:border-accent hover:text-accent transition-colors shrink-0"
+            className="relative h-9 w-16 shrink-0 rounded-full border border-line bg-gradient-to-br from-surface to-surface-alt shadow-inner transition-colors hover:border-accent/65"
           >
-            {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+            <span
+              aria-hidden="true"
+              className={'absolute left-[3px] top-[3px] grid h-7 w-7 place-items-center rounded-full border border-accent bg-accent text-on-accent shadow-sm motion-safe:transition-transform motion-safe:duration-300 ' +
+                (dark ? 'translate-x-7' : 'translate-x-0')}
+            >
+              {dark ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            </span>
           </button>
 
           <button
@@ -120,13 +115,13 @@ export function Header({ onNavigateHome }: HeaderProps) {
       {menuOpen && (
         <nav
           aria-label="Mobile"
-          className="md:hidden mx-auto max-w-[1200px] mt-2 rounded-3xl border border-line bg-surface p-5 shadow-lg pointer-events-auto"
+          className="md:hidden site-container mt-2 rounded-3xl border border-line bg-surface p-5 shadow-lg pointer-events-auto"
         >
           <ul className="flex flex-col gap-3">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <a
-                  href={link.href}
+                  href={onContactPage ? '/' + link.href : link.href}
                   onClick={(e) => {
                     setMenuOpen(false);
                     if (onNavigateHome) {
@@ -140,6 +135,15 @@ export function Header({ onNavigateHome }: HeaderProps) {
                 </a>
               </li>
             ))}
+            <li>
+              <ScrambleLink
+                href={CONTACT_PATH}
+                label={t.nav.contact}
+                onClick={() => setMenuOpen(false)}
+                aria-current={onContactPage ? 'page' : undefined}
+                className="block py-2 text-lg font-medium text-ink transition-colors hover:text-accent"
+              />
+            </li>
           </ul>
         </nav>
       )}
