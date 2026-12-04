@@ -23,6 +23,9 @@ build/
 Thumbs.db
 desktop.ini
 
-# Private assignment evidence
-/documentation/AI_Exchanges.md
-/documentation/private/
+# Local coursework and evidence
+/AGENTS.md
+/docs/
+/documentation/
+/diagrams/
+/Lesson 14 - Software Engineering - TSIS 01.pptx
