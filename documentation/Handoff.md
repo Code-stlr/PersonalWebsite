@@ -194,3 +194,8 @@
 
 - Prepared the tab-title, responsive navigation, project card, and locale updates for release. TypeScript, the production build for the public origin, and all three backend tests passed. Vite warned about the size of the Three.js chunk.
 - Public DNS resolved to the Azure VPS. Caddy and the three existing HTTPS sites responded before deployment. See [Deployment_and_Launch.md](Deployment_and_Launch.md) for the launch outcome.
+
+## 2026-12-04 production launch
+
+- `https://callmex.duckdns.org/` is live on Azure at release `c031258dea0a71457a3b7f319ea7d47d98b295cf` (`launch-2026-12-04`). GitHub contains the navigation and copy changes and the Azure service configuration.
+- Public TLS, canonical redirects, 404, assets, API health, and desktop/mobile navigation in all three locales passed. The neighboring sites each returned 200 after the Caddy reload. [Deployment_and_Launch.md](Deployment_and_Launch.md) records the release and private evidence location. Public field performance remains to be measured.

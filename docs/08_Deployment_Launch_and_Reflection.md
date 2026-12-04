@@ -1,6 +1,6 @@
 # T8. Deployment, Launch Evidence, and Reflection
 
-Status: VPS deployment selected by the owner. Launch work is pending.
+Status: The portfolio is live at https://callmex.duckdns.org/. Release and verification are recorded in [Deployment and Launch Evidence](../documentation/Deployment_and_Launch.md). The reflection and final submission package are pending.
 
 The slides specify InfinityFree. The owner selected an existing VPS with Caddy HTTPS and DuckDNS for this project. Record the chosen hosting and any limitations in the report.
 
