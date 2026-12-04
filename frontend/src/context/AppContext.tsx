@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DICTIONARIES, type Locale, type SiteDictionary } from '../i18n';
-import { getPage } from '../routes';
 
 export type Theme = 'light' | 'dark';
 
@@ -53,21 +52,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const t = DICTIONARIES[locale];
-  const meta = getPage(window.location.pathname) === 'contact' ? t.contact.meta : t.meta;
-
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = meta.title;
-    const desc = document.querySelector('meta[name="description"]');
-    if (desc) {
-      desc.setAttribute('content', meta.description);
-    }
     try {
       localStorage.setItem(LANG_KEY, locale);
     } catch {
       // Ignore storage access errors.
     }
-  }, [locale, meta.description, meta.title]);
+  }, [locale]);
 
   useEffect(() => {
     const root = document.documentElement;

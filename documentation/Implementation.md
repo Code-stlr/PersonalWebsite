@@ -57,6 +57,18 @@
 - The existing surface points scatter outward and flow into the blue particle trail as the mesh fades through a dithered breakup. The effect follows the desktop sticky hero and completes early in the shorter mobile hero scroll. Scrolling back up restores the torso.
 - Reduced motion keeps the bust intact. Visibility and the idle screensaver still pause rendering. The effect shares the original geometry samples and shader palette, with no added assets or dependencies.
 
+### Full-width burst refinement
+
+- After the mesh breaks up, the 45,000 points spread across the hero and pass in front of the headline and intro. The canvas switches layers when the solid mesh disappears, and its transparent background leaves the copy visible at full opacity. The canvas ignores pointer events, so the links stay usable.
+- The burst completes earlier on stacked layouts so it reaches the text while it is still visible. Scroll reversal restores the original layer and intact bust.
+- The rendered breakup eases toward the current scroll position so a quick scroll still shows the intermediate particle spread.
+
+## December 3 logo, sculpture, and page metadata
+
+- The header and favicon use an SVG traced from the owner's supplied cobalt EB badge. Header links point back to Home sections from both Contact and missing pages.
+- The branded 404 uses Belvedere Torso and the existing theme-aware shader. Removed texture and material data that the shader does not use and retained the source model's author and license notice. The model is loaded only on the error view.
+- Build output includes separate HTML heads for Home, Contact, and 404. An HTTPS `SITE_URL` supplies the canonical URLs, Open Graph and X card image URLs, and the sitemap. The 404 has its own title and description, a `noindex` directive, and a true 404 response in Caddy.
+
 ## Defects Caught & Resolved During T4 / M1 Build
 1. **`@types/react-dom@^18.3.18` not found on npm:** Updated `@types/react` and `@types/react-dom` to `^18.3.0`; `npm install` completed with `0 vulnerabilities`.
 2. **Vite chunk-split warning on `HeroTorsoCanvas.tsx`:** `COINS` was imported statically from `HeroTorsoCanvas.tsx` in `HeroSection.tsx`, preventing lazy chunk splitting. Moved `COINS` to `src/i18n/index.ts`; Vite cleanly emitted `HeroTorsoCanvas` (`16.39 kB`) and `vendor-three` (`463.26 kB`) as separate lazy chunks.

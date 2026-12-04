@@ -1,0 +1,5 @@
+# Copy to aliases/redirect.caddy only when the alias resolves to this server.
+# Set SITE_ALIAS to the alternate host (for example www.example.com).
+http://{$SITE_ALIAS}, {$SITE_ALIAS} {
+	redir https://{$SITE_DOMAIN}{uri} 301
+}

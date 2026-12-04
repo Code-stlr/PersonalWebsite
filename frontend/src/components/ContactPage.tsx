@@ -9,7 +9,7 @@ export function ContactPage() {
   const { t } = useApp();
 
   return (
-    <main id="main-content" className="site-container relative min-h-[80svh] pb-[var(--section-space)] pt-28 md:pt-36">
+    <main id="main-content" tabIndex={-1} className="site-container relative min-h-[80svh] pb-[var(--section-space)] pt-28 md:pt-36">
       <div className="grid items-start gap-12 lg:grid-cols-[1.18fr_1fr] lg:gap-[clamp(2rem,6vw,5.5rem)]">
         <div>
           <h1 className="max-w-[12ch] font-serif text-[clamp(3rem,6.8vw,6.25rem)] font-medium leading-[0.92] tracking-[-0.035em] text-ink">

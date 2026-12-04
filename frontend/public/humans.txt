@@ -1,0 +1,12 @@
+/* TEAM */
+Owner: Ehsan Bali
+
+/* SITE */
+Languages: Kazakh, Russian, English
+Built with: React, TypeScript, Vite, Tailwind CSS, Three.js, FastAPI
+
+/* CREDITS */
+Hero sculpture: zeroran
+Attribution: /bust-attribution.txt
+404 sculpture: re1monsen
+Attribution: /belvedere-attribution.txt

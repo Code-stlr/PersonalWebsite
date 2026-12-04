@@ -10,7 +10,6 @@ export function HeroSection({ pauseSculpture }: { pauseSculpture: boolean }) {
   const { t, theme, reducedMotion } = useApp();
   const runwayRef = useRef<HTMLElement>(null);
   const sculptureProgress = useRef(0);
-  const textColRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
   const scrollPctRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -23,15 +22,10 @@ export function HeroSection({ pauseSculpture }: { pauseSculpture: boolean }) {
       const isStacked = window.innerWidth < 1024;
       const rect = runway.getBoundingClientRect();
       // On stacked layouts the hero leaves the viewport immediately as the visitor scrolls.
-      const span = isStacked ? rect.height * 0.22 : Math.max(1, rect.height - window.innerHeight);
+      const span = isStacked ? rect.height * 0.15 : Math.max(1, rect.height - window.innerHeight);
       const progress = Math.min(1, Math.max(0, -rect.top / span));
       sculptureProgress.current = progress;
       const next = isStacked ? 0 : progress;
-      if (textColRef.current) {
-        textColRef.current.style.opacity = reducedMotion
-          ? '1'
-          : String(Math.max(0.18, 1 - next * 0.85));
-      }
       if (scrollCueRef.current) {
         scrollCueRef.current.style.opacity = reducedMotion
           ? '1'
@@ -66,14 +60,8 @@ export function HeroSection({ pauseSculpture }: { pauseSculpture: boolean }) {
       <div
         className="relative lg:sticky lg:top-0 min-h-[100svh] lg:h-[100dvh] w-full overflow-hidden flex flex-col justify-start lg:justify-center pt-24 pb-10 lg:py-20"
       >
-        <div className="pointer-events-none absolute inset-0 z-0">
-          <Suspense
-            fallback={
-              <div className="w-full h-full flex items-end lg:items-center justify-center lg:justify-end p-8 font-mono text-xs text-muted">
-                {t.hero.sculptureAlt}
-              </div>
-            }
-          >
+        <div className="sculpture-stage sculpture-stage-hero pointer-events-none absolute inset-0">
+          <Suspense fallback={null}>
             <HeroTorsoCanvas
               theme={theme}
               reducedMotion={reducedMotion || pauseSculpture}
@@ -83,15 +71,12 @@ export function HeroSection({ pauseSculpture }: { pauseSculpture: boolean }) {
           </Suspense>
         </div>
 
-        {/* Soft directional scrim ensuring WCAG AAA typography legibility over background dust */}
+        {/* Keep the intact sculpture from competing with the hero copy. */}
         <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0 z-[1]" />
 
         {/* Left editorial typography column */}
         <div className="relative z-10 site-container pointer-events-none">
-          <div
-            ref={textColRef}
-            className="w-full max-w-[580px] space-y-4 lg:space-y-5 pointer-events-auto"
-          >
+          <div className="w-full max-w-[580px] space-y-4 lg:space-y-5 pointer-events-auto">
             <div className="space-y-2.5 lg:space-y-3">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
                 {t.hero.name}

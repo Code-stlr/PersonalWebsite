@@ -1,36 +1,42 @@
+import { lazy, Suspense } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
-export function NotFoundView({ onReset }: { onReset: () => void }) {
-  const { t } = useApp();
+const TorsoCanvas = lazy(() => import('../webgl/HeroTorsoCanvas'));
+
+export function NotFoundView({ pauseSculpture }: { pauseSculpture: boolean }) {
+  const { t, theme, reducedMotion } = useApp();
 
   return (
     <main
       id="main-content"
-      className="site-container flex min-h-[100svh] items-center pb-[var(--section-space)] pt-24 [--site-width:960px]"
+      tabIndex={-1}
+      className="relative isolate grid min-h-[100svh] place-items-center overflow-hidden px-[var(--site-gutter)] pb-10 pt-24"
     >
-      <div className="grid w-full gap-[var(--section-gap)] md:grid-cols-2 md:items-center">
-        <p className="font-serif text-[clamp(7rem,19vw,14rem)] font-medium leading-[0.86] tracking-[-0.06em] text-ink lining-nums">
-          {t.notFound.code}
+      <div className="sculpture-stage pointer-events-none absolute inset-x-0 bottom-3 top-20">
+        <Suspense fallback={null}>
+          <TorsoCanvas variant="notFound" theme={theme} reducedMotion={reducedMotion || pauseSculpture} ariaLabel={t.notFound.sculptureAlt} />
+        </Suspense>
+      </div>
+      <div aria-hidden="true" className="not-found-scrim pointer-events-none absolute inset-0 z-[1]" />
+      <div className="relative z-10 w-full text-center">
+        <p className="font-serif text-[clamp(7rem,min(25vw,40svh),25rem)] font-medium leading-[0.82] text-ink lining-nums">
+          <span className="sr-only">{t.notFound.code}</span>
+          <span aria-hidden="true" className="flex justify-between">
+            {Array.from(t.notFound.code, (digit, index) => <span key={index}>{digit}</span>)}
+          </span>
         </p>
-        <div className="border-t border-line pt-[var(--section-gap)] md:border-l md:border-t-0 md:pl-[var(--section-gap)] md:pt-0">
-          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            {t.notFound.title}
-          </h1>
-          <p className="mt-3 max-w-xs text-base leading-relaxed text-muted">{t.notFound.description}</p>
-          <a
-            href="/"
-            onClick={(event) => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              onReset();
-            }}
-            className="mt-5 inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink underline decoration-line underline-offset-[5px] hover:text-accent hover:decoration-current"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t.notFound.backHome}
-          </a>
-        </div>
+        <h1 className="mt-5 text-[clamp(2rem,6vw,5rem)] font-semibold leading-tight tracking-tight text-ink">
+          {t.notFound.title}
+        </h1>
+        <p className="mx-auto mt-3 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">{t.notFound.description}</p>
+        <a
+          href="/"
+          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-page/90 px-5 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          {t.notFound.backHome}
+        </a>
       </div>
     </main>
   );

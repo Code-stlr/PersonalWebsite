@@ -156,12 +156,15 @@ export const en: SiteDictionary = {
   about: {
     eyebrow: '02 / Background & Learning',
     heading: 'About & Selected Coursework',
-    manifesto:
-      'Studying Information Systems at KBTU after completing secondary education in Aktau—combining foundational systems engineering, databases, and applied cryptography with real builds.',
+    manifesto: [
+      { text: 'I study' },
+      { text: 'Information Systems', highlight: true },
+      { text: 'at' },
+      { text: 'KBTU', highlight: true },
+      { text: 'and apply what I learn about databases, systems engineering, and cryptography to my projects.' },
+    ],
     universityLabel: 'University',
     universityValue: 'Kazakh-British Technical University (KBTU) — B.Sc. Information Systems, 3rd Year',
-    schoolLabel: 'Secondary Education',
-    schoolValue: 'Completed secondary education in Aktau, Kazakhstan',
     courseworkHeading: 'Explore Selected Coursework',
     courseworkHint: 'Select a track to explore its courses and see where I’ve applied them.',
     relatedProjectLabel: 'Applied in',
@@ -261,6 +264,7 @@ export const en: SiteDictionary = {
     ],
   },
   notFound: {
+    sculptureAlt: 'Belvedere Torso sculpture with cobalt particles',
     code: '404',
     title: 'Page not found',
     description: 'This page may have moved or the link may be out of date.',

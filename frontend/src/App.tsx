@@ -11,6 +11,7 @@ import { NotFoundView } from './components/NotFoundView';
 import { IdleScreensaver, useIdleScreensaver } from './components/IdleScreensaver';
 import { ContactPage } from './components/ContactPage';
 import { getPage } from './routes';
+import { getPageMetadata } from './pageMetadata';
 
 const CursorTrail = lazy(() => import('./components/CursorTrail'));
 
@@ -19,6 +20,18 @@ function PortfolioShell() {
   const screensaverActive = useIdleScreensaver(reducedMotion);
   const [page, setPage] = useState(() => getPage(window.location.pathname));
   const [pendingHash, setPendingHash] = useState<string | null>(() => page === 'home' ? window.location.hash || null : null);
+
+  useEffect(() => {
+    const meta = getPageMetadata(t, page);
+    document.title = meta.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
+    for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+      document.querySelector(selector)?.setAttribute('content', meta.title);
+    }
+    for (const selector of ['meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+      document.querySelector(selector)?.setAttribute('content', meta.description);
+    }
+  }, [page, t]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -90,23 +103,6 @@ function PortfolioShell() {
     };
   }, [page, pendingHash, reducedMotion]);
 
-  const resetHome = () => {
-    window.history.pushState({}, '', '/');
-    setPendingHash(null);
-    setPage('home');
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-  };
-
-  const navigateHome = (hash?: string) => {
-    const cleanHash = hash && hash !== '#hero' ? hash : null;
-    window.history.pushState({}, '', cleanHash ? `/${cleanHash}` : '/');
-    setPendingHash(cleanHash);
-    setPage('home');
-    if (!cleanHash) {
-      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-    }
-  };
-
   return (
     <div className="relative min-h-screen bg-page text-ink">
       <a
@@ -124,16 +120,16 @@ function PortfolioShell() {
         </Suspense>
       )}
 
-      <Header onContactPage={page === 'contact'} onNavigateHome={page === 'notFound' ? navigateHome : undefined} />
+      <Header onHomePage={page === 'home'} onContactPage={page === 'contact'} />
 
       {page === 'notFound' ? (
-        <NotFoundView onReset={resetHome} />
+        <NotFoundView pauseSculpture={screensaverActive} />
       ) : (
         <>
           {page === 'contact' ? (
             <ContactPage />
           ) : (
-            <main id="main-content">
+            <main id="main-content" tabIndex={-1}>
               <HeroSection pauseSculpture={screensaverActive} />
               <ProjectsSection />
               <AboutSection />

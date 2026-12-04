@@ -8,7 +8,6 @@
 |---|---|---|---|---|
 | **Hero / Intro** | Ehsan Bali — 3rd-year Information Systems student at KBTU. Builder at heart, blockchain enthusiast, future blockchain developer, and swimmer. | Эхсан Бали — студент 3-го курса KBTU по специальности «Информационные системы». Люблю создавать проекты, увлекаюсь блокчейном, будущий блокчейн-разработчик и пловец. | Ехсан Бали — ҚБТУ «Ақпараттық жүйелер» мамандығының 3-курс студенті. Жоба жасауды ұнатамын, блокчейнге қызығамын, болашақ блокчейн-әзірлеуші және жүзуші. | Ready |
 | **Education (University)** | Kazakh-British Technical University (KBTU), B.Sc. in Information Systems, 3rd Year. | Казахстанско-Британский Технический Университет (KBTU), Информационные системы, 3 курс. | Қазақстан-Британ Техникалық Университеті (ҚБТУ), Ақпараттық жүйелер, 3-курс. | Ready |
-| **Education (Secondary School)** | Completed secondary education in Aktau, Kazakhstan. | Получил среднее образование в Актау, Казахстан. | Орта білімді Қазақстанның Ақтау қаласында алдым. | Ready |
 | **Selected Learning** | Selected coursework in software engineering, databases, networks, and blockchain, with examples from my projects. | Избранные дисциплины по разработке ПО, базам данных, сетям и блокчейну с примерами из моих проектов. | Бағдарламалық жасақтама әзірлеу, дерекқорлар, желілер және блокчейн бойынша таңдаулы пәндер және жобаларымнан мысалдар. | Draft. See the coursework shortlist and evidence plan below. |
 | **Project 1: EnsoPay** | A project I built independently to help people send money between two countries without negotiating each transfer. | Проект, который я самостоятельно разработал, чтобы люди могли переводить деньги между двумя странами без переговоров по каждому переводу. | Екі ел арасында әр аударым бойынша жеке келіссөз жүргізбей ақша жіберуге көмектесетін жобаны өзім әзірледім. | Purpose and sole contribution confirmed by Ehsan. Copy is drafted below. |
 | **Project 2: Pharmacy IS** | A team project for managing multiple pharmacy branches. I built much of the website, including the interface, sign-in pages, and support for multiple branches. | Командный проект для управления сетью аптек. Я разработал значительную часть сайта, включая интерфейс, страницы входа и поддержку нескольких филиалов. | Дәріхана желісін басқаруға арналған командалық жоба. Сайттың көп бөлігін, соның ішінде интерфейсті, жүйеге кіру беттерін және бірнеше филиалды қолдау мүмкіндігін өзім әзірледім. | Team project with Ehsan's contributions recorded below. |
@@ -36,7 +35,7 @@
 |---|---|---|
 | Full Name (`Ehsan Bali`) | **Public** | Core professional identity for portfolio |
 | University (`KBTU`), Major (`Information Systems`), Year (`3rd`) | **Public** | Required by TSIS #01 brief |
-| High School City (`Aktau`) | **Public** | Required by TSIS #01 brief; city-level only |
+| High school background | **Omitted** | The owner requested its removal from the public portfolio on December 3. The earlier assessment criterion remains recorded in T1. |
 | Projects & Technical Descriptions | **Public** | Portfolio evidence; no proprietary client secrets or API keys disclosed |
 | Hobbies and interests (swimming, furniture design, software, blockchain) | **Public** | Include the family business only as context for the furniture design hobby. |
 | GitHub, LinkedIn, Telegram, and Instagram profiles | **Public** | Owner-approved contact and professional links |
@@ -61,7 +60,7 @@
 |---|---|---|
 | Home | Ehsan Bali, third-year Information Systems student at KBTU, a short introduction, and a link to the projects. | Identity and education recorded. Review the brief introduction in all three languages. |
 | Projects | EnsoPay leads, followed by Pharmacy IS, SweetSaver, University System (Java), and Job Matching Bot. Each summary links to a case study. | Order confirmed. All five case studies are drafted in all three languages and ready for copy review. |
-| About | KBTU and Information Systems, secondary education in Aktau, selected coursework, and two or three examples of skills applied during coursework or project work. | Education and course shortlist drafted. Confirm applied examples. |
+| About | KBTU and Information Systems, selected coursework, and examples of skills applied during coursework or project work. | University details and course shortlist drafted. Confirm applied examples. |
 | Interests and future plans | Swimming, furniture design as a hobby inspired by the family business, software projects, and blockchain interests. Future goals are to learn Rust, explore Solana, and build a DeFi project. | Interests and goals drafted in three languages. Ehsan opted to omit a separate achievements section. |
 | Contact and privacy | The four approved public profile links below, plus a short privacy statement. | URLs recorded. Verify live destinations and deployment-specific privacy wording. |
 

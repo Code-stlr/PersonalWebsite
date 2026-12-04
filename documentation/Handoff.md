@@ -110,3 +110,49 @@
 
 - Scrolling disperses the hero bust into its original particle trail and scrolling back up reassembles it. Reduced motion keeps the bust intact.
 - The local build, backend tests, and Chromium checks passed. The milestone includes this effect and the coursework changes. See [Repository_and_Code_Review.md](Repository_and_Code_Review.md) for the commit title. Screenshots and exact exchanges are stored in ignored local evidence paths.
+
+## 2026-12-03 full-width hero burst
+
+- The local refinement sends particles over the full hero, including the headline and intro. The text stays at full opacity, the links still receive pointer input, and mobile reaches the burst sooner.
+- The production build and desktop, mobile, and reduced-motion Chromium checks passed. The refinement is in the working tree. See [Testing_and_Defects.md](Testing_and_Defects.md).
+- The local burst now eases toward the scroll position. The timing retest passed on desktop and mobile, including scroll reversal and reduced motion.
+- The burst particles are slightly larger, more opaque, and bluer at full dispersion. The local production build and Chromium checks passed.
+
+## 2026-12-03 About copy and crawler files
+
+- About uses revised university-focused copy in Kazakh, Russian, and English. Cobalt backgrounds mark the university and degree, and the secondary-school text and card were removed at the owner's request. T2 records the decision, and the earlier T1 assessment criterion remains in the requirements history.
+- The built site serves `/robots.txt` and `/humans.txt` as plain text. Local build, twelve Chromium combinations, and the three backend tests passed. See [Testing_and_Defects.md](Testing_and_Defects.md).
+
+## 2026-12-03 logo concept
+
+- Drafted a JSON design brief for a custom circular EB mark based on the current header, palette, and typography. It specifies construction, localized wordmarks, and small-size variants. The brief is recorded in the private AI log and awaits owner review.
+
+## 2026-12-03 About reveal sequence
+
+- The cobalt backgrounds fill from left to right as the highlighted words brighten. The University card and coursework explorer fade in after the last word reaches full opacity and stay available when scrolling back. Reduced motion shows the full section immediately.
+
+## 2026-12-03 logo, 404, and launch metadata
+
+- The supplied cobalt EB design is now the header logo and favicon. The 404 renders the supplied Belvedere Torso using the portfolio particles. Shared navigation works from Home, Contact, and the error view.
+- The production build generates distinct metadata for all three pages. With the configured HTTPS origin it also emits social cards, canonical links, a two-URL sitemap, and a robots sitemap directive. Caddy provides a true 404 and 301 canonicalization for HTTP and the optional alias.
+- Local test evidence is in the ignored `documentation/private/launch-audit/` path. Public verification is pending the confirmed hostname and deployment.
+
+## 2026-12-03 centered 404 sculpture
+
+- The 404 now uses one large, centered Belvedere Torso with the error message and Home link layered in front. A theme-aware scrim keeps the text readable. Chromium verified the layout at 320, 390, 768, and 1440 px.
+- The error numerals now span the viewport, with a larger heading and wider description over the centered model. Chromium verified 320, 390, 768, and 1920 px.
+
+## 2026-12-03 slow-connection audit
+
+- The initial HTML has an empty app container. React renders the header and copy before either lazy 3D scene. Chromium cold-load timings and transferred resource sizes are recorded in [Testing_and_Defects.md](Testing_and_Defects.md).
+
+## 2026-12-03 release checklist
+
+- The initial HTML now contains a theme-aware skeleton. React replaces it when the page mounts, and Home and 404 retain an artwork frame until their WebGL model is ready. Caddy adds CSP and HSTS and retains frame protection on each HTTPS page, including 404.
+- Local Lighthouse and browser results are in [Testing_and_Defects.md](Testing_and_Defects.md). Home and 404 have high lab blocking time, and the final scripted Home INP reached 296 ms. Field measurements and public HTTPS checks are pending deployment.
+
+## 2026-12-04 GitHub milestone and performance review
+
+- The milestone `feat: prepare portfolio for launch` includes the current hero and About refinements, EB branding, sculptural 404, loading placeholders, launch metadata, and Caddy changes. See [Repository_and_Code_Review.md](Repository_and_Code_Review.md).
+- TypeScript, the production build, three backend tests, and the local HTTPS Chromium checks passed. Fresh mobile Lighthouse scores were 68 for Home, 96 for Contact, and 70 for 404. Home and 404 still had over three seconds of lab blocking time. See [Testing_and_Defects.md](Testing_and_Defects.md).
+- Public deployment and field performance remain pending. The private AI exchange for turn `01a240e9-9546-7892-a763-98a76bff2cd2` belongs in the ignored transcript with the full final reply.

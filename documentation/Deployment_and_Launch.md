@@ -11,4 +11,6 @@
 
 The Windows local launcher now handles occupied or reserved ports and opens the actual local URL. This was verified with both defaults unavailable. See [Testing_and_Defects.md](Testing_and_Defects.md).
 
-Set `SITE_URL` to the confirmed public HTTPS origin before running the frontend production build. Vite emits `dist/sitemap.xml` containing the homepage and `/contact/` URLs. The footer provides the human-readable site map. XML generation is verified with a sample origin. Check XML delivery and direct loading of `/contact/` on the public host after deployment.
+Set `SITE_URL` to the confirmed public HTTPS origin before building. The build uses it for both canonical tags, the absolute social image URL, the two entries in `sitemap.xml`, and the sitemap directive in `robots.txt`. Caddy's `SITE_DOMAIN` must match the hostname. Enable the optional alias config only for an alternate hostname with DNS pointed to the same server.
+
+Local Caddy 2.11.9 testing with a reserved test hostname verified the raw Home and Contact metadata, sitemap delivery, the branded HTTP 404 response, the social PNG, and HTTP 301 redirects from canonical HTTP and both alias schemes. The final public hostname, DNS, certificate, and deployed responses remain pending.

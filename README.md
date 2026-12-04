@@ -41,7 +41,11 @@ Manual commands:
 - **Backend (`uv`):** `cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000`
 - **Production Build:** `cd frontend && npm run build`
 
-Before building for deployment, set `SITE_URL` to the confirmed public HTTPS origin. Vite will generate `dist/sitemap.xml` for the homepage and `/contact/`. The footer sitemap links to the Contact page and homepage sections in each language.
+Before building for deployment, set `SITE_URL` to the confirmed public HTTPS origin. Vite uses it for the Home and Contact canonical URLs, social cards, and `dist/sitemap.xml`. The generated `robots.txt` advertises the sitemap. Home, Contact, and the error page have their own HTML metadata before JavaScript runs.
+
+Set Caddy's `SITE_DOMAIN` to the same hostname without the scheme. The site redirects HTTP requests to that HTTPS hostname with status 301. If you also own an alternate hostname and its DNS points to this server, set `SITE_ALIAS` and copy `deploy/Caddyfile.alias.example` to `deploy/aliases/redirect.caddy` next to the deployed Caddyfile. Caddy then redirects both HTTP and HTTPS traffic for the alias. Use the standalone canonical hostname for DuckDNS unless you have a configured alias. The static error page is served with status 404.
+
+The Caddy Content Security Policy pins the inline startup script and critical skeleton styles in `frontend/index.html` by SHA-256. If either inline block changes, update its hash in `deploy/Caddyfile` using the exact text between the tags in the generated HTML. Verify the placeholder and both WebGL scenes over HTTPS after a policy change.
 
 ## Assessment workflow
 

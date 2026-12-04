@@ -84,11 +84,9 @@ export interface SiteDictionary {
   about: {
     eyebrow: string;
     heading: string;
-    manifesto: string;
+    manifesto: { text: string; highlight?: true }[];
     universityLabel: string;
     universityValue: string;
-    schoolLabel: string;
-    schoolValue: string;
     courseworkHeading: string;
     courseworkHint: string;
     relatedProjectLabel: string;
@@ -119,6 +117,7 @@ export interface SiteDictionary {
     points: string[];
   };
   notFound: {
+    sculptureAlt: string;
     code: string;
     title: string;
     description: string;

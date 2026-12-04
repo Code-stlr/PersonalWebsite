@@ -7,6 +7,7 @@
 | 2026-12-03 | `feat: refresh portfolio hero, footer, and 404 and add Windows launcher` | GLB bust and shoulder coins, trilingual footer and 404 updates, and Windows launcher with port fallback | `npm.cmd run typecheck`, `npm.cmd run build`, and backend `python -m pytest -q` passed. `git check-ignore` confirmed private evidence paths are excluded. |
 | 2026-12-03 | `feat: add contact page and refine portfolio interactions` | Dedicated Contact route, trilingual controls, simplified hero and 404, three-color palette, and modal and motion refinements | Frontend typecheck and production build passed. All three backend tests passed. The private transcript and captures are Git-ignored. |
 | 2026-12-03 | `feat: scatter the hero bust on scroll and expand coursework` | Scroll-driven hero particles, trilingual Machine Learning and Cybersecurity coursework, and removal of the visible sculpture credit link | Production build and three backend tests passed. Chromium verified the hero and coursework. Private transcripts and browser evidence are Git-ignored. |
+| 2026-12-04 | `feat: prepare portfolio for launch` | Current hero and About refinements, EB branding, sculptural 404, loading placeholders, launch metadata, and Caddy changes | TypeScript, production build, three backend tests, and local HTTPS Chromium checks passed. See the mobile Lighthouse results in [Testing_and_Defects.md](Testing_and_Defects.md). |
 
 | Review finding and reference | Accepted, corrected, or rejected | Reason and verification | Fix or evidence |
 |---|---|---|---|

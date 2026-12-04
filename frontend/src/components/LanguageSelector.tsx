@@ -57,7 +57,7 @@ export function LanguageSelector({ onOpen }: { onOpen: () => void }) {
       <button
         ref={triggerRef}
         type="button"
-        aria-label={t.nav.langLabel + ', ' + LOCALE_NAMES[locale]}
+        aria-labelledby={`${optionsId}-label ${optionsId}-value`}
         aria-expanded={open}
         aria-controls={optionsId}
         onClick={() => {
@@ -67,8 +67,11 @@ export function LanguageSelector({ onOpen }: { onOpen: () => void }) {
         className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface-alt/70 px-2.5 text-xs font-medium text-ink transition-colors hover:border-accent/65 lg:min-w-[122px] lg:gap-2 lg:px-3"
       >
         <Globe2 className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
-        <span className="lg:hidden">{LOCALE_LABELS[locale]}</span>
-        <span lang={locale} className="hidden lg:inline">{LOCALE_NAMES[locale]}</span>
+        <span id={`${optionsId}-label`} className="sr-only">{t.nav.langLabel}</span>
+        <span id={`${optionsId}-value`}>
+          <span className="lg:hidden">{LOCALE_LABELS[locale]}</span>
+          <span lang={locale} className="hidden lg:inline">{LOCALE_NAMES[locale]}</span>
+        </span>
         <ChevronDown
           className={'ml-auto h-3 w-3 shrink-0 text-muted motion-safe:transition-transform ' + (open ? 'rotate-180' : '')}
           aria-hidden="true"

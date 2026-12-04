@@ -121,3 +121,55 @@ With Windows loopback available, the backend virtual environment's `python -m py
 
 - `npm.cmd run build` passed typecheck and production build. The existing Three.js chunk warning remains. The backend command `python -m pytest -q` passed all three tests with the project virtual environment.
 - Chromium with software WebGL verified the intact, partial, fully dispersed, and reassembled states at 1440 × 900 in both themes and at 390 × 844 in dark mode. The shader still draws 45,000 points at full dispersion. Desktop wheel input and the reduced-motion static state passed. No shader compilation errors were reported. Verification script and screenshots are in `documentation/private/hero-scroll/`. The coursework checks also passed again in all six locale and viewport combinations.
+
+### December 3 full-width hero burst
+
+- The first render concentrated the brightest particles on the right. Decoupled each particle's color from its viewport destination and shortened the stacked scroll range.
+- The final production build passed. Chromium verified the foreground layer, full-opacity headline, View Projects hit target, scroll reversal, and reduced-motion behavior at 1440 × 900 in both themes and at 390 × 844 in dark mode. Reviewed the final screenshots for particle coverage across the headline and intro. Private verification and screenshots are in `documentation/private/hero-wide-burst/`.
+- Timing follow-up. The production build and all three backend tests passed. Chromium with software WebGL observed an intermediate breakup after an instant scroll and the full burst within 471–944 ms across the three desktop and mobile runs. Scroll reversal and reduced motion also passed. See `documentation/private/hero-burst-timing/`.
+- Particle color follow-up. The production build passed. Chromium verified the full burst and scroll reversal in both desktop themes and on mobile dark, plus the reduced-motion static state. Compared the previous and updated dark desktop captures and reviewed the updated light desktop capture. The checks and captures are in `documentation/private/hero-burst-color/`.
+
+### December 3 About copy and root text files
+
+- The first build exposed a TypeScript inference error in the localized highlight mapper. Mapping both branches to the same shape resolved it. The first browser run reached both text files but timed out on the screenshot selector. The corrected selector targets the About paragraph containing the marks.
+- `npm.cmd run build` and all three backend tests passed. Chromium verified the two cobalt highlights, removal of the high-school text, and no page overflow at 320 and 1440 px in both themes and all three locales. Both root text files returned HTTP 200 with `text/plain`. Verified the author link points to `/humans.txt`. The check and two reviewed screenshots are in `documentation/private/about-copy/`.
+
+### December 3 About reveal sequence
+
+- The first build rejected the custom CSS variable in Framer Motion's style type. Declaring the variable alongside the motion style resolved the error.
+- The final production build passed. Chromium verified intermediate fill and opacity for both terms, hidden coursework before the last word finished, visible coursework afterward, retained access on reverse scroll, and the reduced-motion bypass. Checked desktop English in both themes, Russian at 320 px, and Kazakh at 390 px. The backend suite passed all three tests during the browser check. See `documentation/private/about-reveal/` for the script and partial-fill screenshots.
+
+### December 3 logo, 404, metadata, and canonical redirects
+
+- `npm.cmd --prefix frontend run build` passed with the reserved test `SITE_URL`. Chromium verified Home, Contact, and the 404 at 320, 390, 768, and 1440 px across the three locales and both themes. Confirmed logo navigation, localized metadata, the favicon, and a 45,000-point WebGL draw from the Belvedere model. Reviewed the desktop and mobile 404 screenshots and the social preview.
+- The first Caddy archive verification failed while reading the checksum list. Verified the archive against the official GitHub release asset SHA-256 digest before extracting it.
+- An isolated Caddy 2.11.9 run verified HTTP 200 for both indexable pages, HTTP 404 for missing URLs and `/404.html`, three distinct raw HTML titles and descriptions, canonical and social tags, HTTP 200 for sitemap and social PNG, robots discovery, 301 responses for canonical HTTP and both alias schemes preserving the path and query, and proxied health. All three backend tests passed. Evidence is in `documentation/private/launch-audit/`.
+- Centered 404 follow-up. Production build passed. Chromium verified centered text and canvas, the clickable Home link above the artwork, and WebGL rendering at 320, 390, 768, and 1440 px. Reviewed light mobile and dark desktop screenshots under `documentation/private/404-overlay/`.
+- Wide typography follow-up. Production build passed. Chromium verified the outer digits reach the page gutters, the middle digit stays centered, and the Home link receives pointer input at 320, 390, 768, and 1920 px. Reviewed desktop and mobile captures in `documentation/private/404-wide-text/`.
+
+### December 3 slow-connection audit
+
+- The first timing script did not invoke its browser observer. After fixing that, it captured the Home sequence but read Contact's paint timing before the browser had recorded it. The retest waits for the first paint timing entry before collecting results.
+- Cold-cache Chromium at 390 × 844, 400 kbps down and 300 ms latency against the local production build with Caddy gzip. External fonts were skipped to isolate site assets. First contentful paint was 3.88 s on Home, 3.42 s on Contact, and 3.45 s on the 404 view. The first particle draw arrived at 10.49 s on Home and 30.99 s on the 404. All three first received an empty React mount point. The 404 GLB transferred 1,185,832 bytes. Private script and resource timings are in `documentation/private/slow-load/`.
+
+### December 3 release checklist and skeleton
+
+- Initial local checks found that the Caddy error handler dropped the normal response security headers. The 404 error handler now imports the same header policy. The browser check was also adjusted to wait for first paint and to observe timings without evaluating strings inside the CSP-protected page.
+- Preliminary Lighthouse flagged the mobile language switcher's visible abbreviation as missing from its accessible name. The control now takes its accessible name from its visible responsive label and a localized prefix.
+- Production build passed. Verified minified CSS and JavaScript and checked the SHA-256 values of the inline script and critical CSS in all three HTML documents against the Caddy policy. Local HTTPS Chromium verified CSP, frame denial and HSTS, the skeleton painted before the held entry module, the model placeholders cleared after drawing, named sculptures, heading levels, and keyboard skip links. Home also passed keyboard coursework tab navigation. The three existing backend tests passed.
+- Final mobile Lighthouse lab results (LCP / CLS / TBT). Home 1.81 s / 0.0016 / 5163 ms. Contact 0.94 s / 0.0003 / 92 ms. 404 0.91 s / 0.0015 / 4207 ms. All three scored 100 for Lighthouse accessibility with no failing automated accessibility audits. The last Home interaction sample reached 296 ms INP under 4× CPU throttling. Field data is pending the public site.
+- The visible image asset is the eager SVG header logo, whose enclosing link is named. The social preview is a 48,863-byte PNG for crawlers. The site has no below-fold raster assets. Reports, browser script, INP sample, and skeleton screenshots are in `documentation/private/release-checks/`.
+
+### December 4 GitHub milestone and performance retest
+
+- In `frontend`, `npm.cmd run typecheck` and `npm.cmd run build` passed. The initial JS and CSS total 123.37 kB gzip in the build. The deferred Three.js vendor chunk is 517.20 kB minified and 130.51 kB gzip, with another 19.91 kB gzip for the canvas chunk. The raw Home and 404 meshes are 62,560 and 1,185,832 bytes.
+- In `backend`, `.venv\Scripts\python.exe -m pytest -q` passed all three tests outside the sandbox after uv cache writes were denied and an in-sandbox retry stalled. Pytest emitted a Starlette test-client deprecation warning.
+- The existing `documentation/private/release-checks/verify.py` harness passed the local HTTPS Chromium checks for all three pages, including the loading placeholders, headers, and keyboard structure. The mobile Lighthouse retest uses software WebGL and simulated throttling. All three automated accessibility scores were 100. Scripted Home INP was 120 ms in this run. Raw reports and screenshots are in `documentation/private/release-checks-dec04/`.
+
+| Route | Performance | LCP | CLS | Total Blocking Time |
+|---|---:|---:|---:|---:|
+| Home | 68 | 1.68 s | 0.0016 | 3.46 s |
+| Contact | 96 | 0.90 s | 0.0003 | 0.21 s |
+| 404 | 70 | 0.93 s | 0.0015 | 3.34 s |
+
+- The initial skeleton, lazy Three.js split, offscreen animation pause, reduced-motion handling, and Caddy compression are in place. The WebGL routes remain the priority for reducing CPU and network cost. Public field measurements are pending deployment.

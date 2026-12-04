@@ -43,29 +43,40 @@ const vertexShader = /* glsl */ `
     vec3 wind = vec3(1.3, 0.28, 0.1);
     vec3 displaced = posePosition(position) + drift * (wind + normal * 0.55);
     float release = smoothstep(aRandom * 0.34, 0.66 + aRandom * 0.34, uBurst);
-    // Push the surface outward first, then carry it into the existing particle wake.
+    // Start with a local breakup before the particles reach across the viewport.
     vec3 spread = (position - vec3(0.0, 1.47, 0.0)) * 0.95 + aNormal * 0.23;
     displaced += release * spread * (0.45 + aRandom);
     displaced += release * release * wind * (0.10 + tail * 0.48);
     displaced.y += release * (wave * 0.045 + (aRandom - 0.4) * 0.14);
     vec4 mvPosition = modelViewMatrix * vec4(displaced, 1.0);
+    vec4 clipPosition = projectionMatrix * mvPosition;
+    vec2 seed = fract(vec2(
+      aRandom * 61.73 + position.x * 7.13,
+      aRandom * 103.31 + position.y * 22.83
+    ));
+    vec2 destination = (seed * 2.0 - 1.0) * vec2(1.08, 1.16);
+    destination += 0.024 * vec2(sin(uTime * 0.42 + seed.y * 19.0), wave);
+    float travel = smoothstep(0.24 + tail * 0.18, 0.90 + tail * 0.10, uBurst);
+    clipPosition.xy = mix(clipPosition.xy, destination * clipPosition.w, travel);
 
     vRandom = aRandom;
     float trailAlpha = mask * (1.0 - smoothstep(0.05, 0.25, drift)) * 0.72;
-    vAlpha = mix(trailAlpha, 0.22 + tail * 0.48, uBurst);
-    gl_Position = projectionMatrix * mvPosition;
-    gl_PointSize = clamp((1.55 + aRandom * 1.2) / -mvPosition.z, 1.0, 2.6);
+    vAlpha = mix(trailAlpha, 0.20 + tail * 0.40, uBurst);
+    gl_Position = clipPosition;
+    float pointSize = clamp((1.55 + aRandom * 1.2) / -mvPosition.z, 1.0, 2.6);
+    gl_PointSize = pointSize * (1.0 + uBurst * 0.06);
   }
 `;
 
 const fragmentShader = /* glsl */ `
   uniform vec3 uSpark;
   uniform vec3 uDust;
+  uniform float uBurst;
   varying float vRandom;
   varying float vAlpha;
 
   void main() {
-    vec3 color = vRandom > 0.90 ? uSpark : uDust;
+    vec3 color = vRandom > 0.88 ? uSpark : mix(uDust, uSpark, 0.29 * uBurst);
     gl_FragColor = vec4(color, vAlpha);
     #include <colorspace_fragment>
   }
@@ -122,23 +133,26 @@ interface HeroTorsoCanvasProps {
   theme: 'light' | 'dark';
   reducedMotion: boolean;
   ariaLabel: string;
-  scrollProgress: RefObject<number>;
+  scrollProgress?: RefObject<number>;
+  variant?: 'hero' | 'notFound';
 }
 
 // Anatomy study 2.0 Basemesh Human Male Body by zeroran (Sketchfab), CC BY 4.0.
 // Source, license, and modifications: public/bust-attribution.txt.
-export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrollProgress }: HeroTorsoCanvasProps) {
+export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrollProgress, variant = 'hero' }: HeroTorsoCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const updateAppearanceRef = useRef<((theme: 'light' | 'dark', reducedMotion: boolean) => void) | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    const isHero = variant === 'hero';
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
+      container.dataset.modelSettled = '';
       return;
     }
     renderer.domElement.style.display = 'block';
@@ -148,7 +162,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
     const group = new THREE.Group();
     const solid = new THREE.Group();
-    group.rotation.y = -0.82;
+    group.rotation.y = isHero ? -0.82 : -0.28;
     group.add(solid);
     scene.add(group);
 
@@ -196,10 +210,11 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
     let raf = 0;
     let elapsed = 0;
     let previousFrame = 0;
+    let animatedProgress = 0;
     const pointer = new THREE.Vector2();
 
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || reduced || !visible) return;
+      if (!isHero || event.pointerType !== 'mouse' || reduced || !visible) return;
       pointer.set(
         THREE.MathUtils.clamp(event.clientX / window.innerWidth * 2 - 1, -1, 1),
         THREE.MathUtils.clamp(event.clientY / window.innerHeight * 2 - 1, -1, 1),
@@ -213,10 +228,13 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
     };
 
     const render = () => {
-      const progress = reduced ? 0 : scrollProgress.current ?? 0;
-      burst.value = THREE.MathUtils.smoothstep(progress, 0.04, 0.95);
-      charcoal.opacity = 1 - THREE.MathUtils.smoothstep(progress, 0.1, 0.84);
-      solid.visible = charcoal.opacity > 0;
+      burst.value = THREE.MathUtils.smoothstep(animatedProgress, 0.04, 0.95);
+      charcoal.opacity = 1 - THREE.MathUtils.smoothstep(animatedProgress, 0.08, 0.57);
+      const solidVisible = charcoal.opacity > 0;
+      if (solid.visible !== solidVisible) {
+        solid.visible = solidVisible;
+        container.dataset.foreground = String(!solidVisible);
+      }
       renderer.render(scene, camera);
     };
     const tick = (now: number) => {
@@ -224,6 +242,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
       const delta = previousFrame ? Math.min((now - previousFrame) / 1000, 0.05) : 1 / 60;
       elapsed += delta;
       previousFrame = now;
+      animatedProgress = THREE.MathUtils.damp(animatedProgress, scrollProgress?.current ?? 0, 12, delta);
       particles.uniforms.uTime.value = elapsed;
       headTurn.value.x = THREE.MathUtils.damp(headTurn.value.x, pointer.x * 0.35, 6, delta);
       headTurn.value.y = THREE.MathUtils.damp(headTurn.value.y, pointer.y * 0.13, 6, delta);
@@ -244,11 +263,12 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
       if (!width || !height) return;
       const stacked = width < 1024;
       camera.aspect = width / height;
-      const verticalSpan = stacked ? Math.max(1.22, 0.54 / camera.aspect) : 0.86;
+      const heroSpan = stacked ? Math.max(1.22, 0.54 / camera.aspect) : 0.86;
+      const verticalSpan = isHero ? heroSpan : Math.max(0.82, 0.65 / camera.aspect);
       const distance = verticalSpan / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-      const targetX = stacked ? 0.025 : -verticalSpan * camera.aspect * 0.235;
+      const targetX = isHero ? (stacked ? 0.025 : -verticalSpan * camera.aspect * 0.235) : 0;
       const stackedLift = THREE.MathUtils.clamp((height - 800) / 1500, 0, 0.13);
-      const targetY = stacked ? 1.87 - stackedLift : 1.47;
+      const targetY = isHero && stacked ? 1.87 - stackedLift : 1.47;
       camera.position.set(targetX, targetY, distance);
       camera.lookAt(targetX, targetY, 0);
       camera.updateProjectionMatrix();
@@ -259,7 +279,6 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
 
     updateAppearanceRef.current = (nextTheme, nextReduced) => {
       const dark = nextTheme === 'dark';
-      scene.background = dark ? obsidian : stone;
       ambient.intensity = dark ? 0.9 : 0.45;
       rim.color.copy(cobalt).lerp(stone, dark ? 0.4 : 0.18);
       particles.uniforms.uSpark.value.copy(rim.color);
@@ -268,6 +287,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
       if (reduced) {
         stop();
         releasePointer();
+        animatedProgress = 0;
         headTurn.value.set(0, 0);
         particles.uniforms.uTime.value = 0;
       }
@@ -293,9 +313,17 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
 
     const draco = new DRACOLoader().setDecoderPath(`${ASSET_ROOT}draco/`).setWorkerLimit(1);
     const loader = new GLTFLoader().setDRACOLoader(draco);
-    const bustLoad = loader.loadAsync(`${ASSET_ROOT}bust.glb`).then(({ scene: model }) => {
+    const asset = isHero ? 'bust.glb' : 'belvedere-torso.glb';
+    const bustLoad = loader.loadAsync(ASSET_ROOT + asset).then(({ scene: model }) => {
       try {
         if (disposed) return;
+        if (!isHero) {
+          const bounds = new THREE.Box3().setFromObject(model, true);
+          const scale = 0.70 / bounds.getSize(new THREE.Vector3()).y;
+          model.scale.setScalar(scale);
+          model.position.copy(bounds.getCenter(new THREE.Vector3())).multiplyScalar(-scale);
+          model.position.y += 1.47;
+        }
         // Bake both layers into the same upright space for head and neck motion.
         const cloud = new THREE.Points(sampleSurface(model), particles);
         cloud.frustumCulled = false;
@@ -307,6 +335,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
         });
         ready = true;
         render();
+        container.dataset.modelSettled = '';
         schedule();
       } finally {
         model.traverse((object) => {
@@ -316,7 +345,10 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
         });
       }
     }).catch((error: unknown) => {
-      if (!disposed) console.warn('Could not load the hero bust.', error);
+      if (!disposed) {
+        container.dataset.modelSettled = '';
+        console.warn(`Could not load ${asset}.`, error);
+      }
     });
 
     void bustLoad.finally(() => draco.dispose());
@@ -338,11 +370,18 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [scrollProgress]);
+  }, [scrollProgress, variant]);
 
   useEffect(() => {
     updateAppearanceRef.current?.(theme, reducedMotion);
   }, [theme, reducedMotion]);
 
-  return <div ref={containerRef} className="h-full w-full" role="img" aria-label={ariaLabel} />;
+  return (
+    <div
+      ref={containerRef}
+      className="absolute inset-0 z-0 data-[foreground=true]:z-20"
+      role="img"
+      aria-label={ariaLabel}
+    />
+  );
 }

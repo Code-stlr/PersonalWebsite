@@ -95,6 +95,52 @@ body {
   outline-offset: 2px;
 }
 
+.about-highlight {
+  --highlight-fill: 100%;
+  padding-inline: 0.12em;
+  color: transparent;
+  background-color: transparent;
+  background-image:
+    linear-gradient(to right, var(--stone) var(--highlight-fill), var(--fg) var(--highlight-fill)),
+    linear-gradient(to right, var(--cobalt) var(--highlight-fill), transparent var(--highlight-fill));
+  background-clip: text, border-box;
+}
+
+@media (forced-colors: active) {
+  .about-highlight {
+    color: MarkText;
+    background: Mark;
+  }
+}
+
+.sculpture-stage:not(:has([data-model-settled]))::before {
+  content: '';
+  position: absolute;
+  inset: 14% 20%;
+  border-radius: 2rem;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 50%, transparent);
+}
+
+.sculpture-stage-hero:not(:has([data-model-settled]))::before {
+  inset: 47% 12% 8%;
+}
+
+@media (min-width: 1024px) {
+  .sculpture-stage-hero:not(:has([data-model-settled]))::before {
+    inset: 12% 7% 12% 54%;
+  }
+}
+
+.not-found-scrim {
+  background: radial-gradient(
+    ellipse min(24rem, 78vw) min(15rem, 52vh) at 50% calc(50% + 1.75rem),
+    color-mix(in srgb, var(--bg) 78%, transparent) 15%,
+    color-mix(in srgb, var(--bg) 57%, transparent) 56%,
+    transparent 100%
+  );
+}
+
 /* Soft directional contrast scrim behind hero typography over the 3D background stage */
 .hero-scrim {
   --hero-bg: var(--bg);

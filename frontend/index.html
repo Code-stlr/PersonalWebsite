@@ -3,19 +3,86 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- page-metadata-start -->
     <meta
       name="description"
       content="Ehsan Bali — 3rd-year Information Systems student at KBTU. Systems, full-stack web, and blockchain portfolio."
     />
     <title>Ehsan Bali — Portfolio</title>
+    <!-- page-metadata-end -->
+    <link rel="icon" type="image/svg+xml" href="/eb-logo.svg" />
+    <link rel="author" href="/humans.txt" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,600&family=Geologica:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <style>
+      #boot-skeleton {
+        --boot-page: #f4f3ef;
+        --boot-ink: #07080c;
+        --boot-bone: color-mix(in srgb, var(--boot-ink) 11%, var(--boot-page));
+        display: none;
+        position: fixed;
+        inset: 0;
+        box-sizing: border-box;
+        padding: 1rem clamp(1rem, 3vw, 2rem) 2rem;
+        background: var(--boot-page);
+      }
+      html[data-loading-page] #boot-skeleton { display: block; }
+      .dark #boot-skeleton { --boot-page: #07080c; --boot-ink: #f4f3ef; }
+      .boot-bar, .boot-frame { margin-inline: auto; max-width: 1200px; }
+      .boot-bar {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        height: 3.6rem;
+        padding-inline: 1rem;
+        border: 1px solid var(--boot-bone);
+        border-radius: 2rem;
+      }
+      .boot-bar span, .boot-copy span {
+        display: block;
+        background: var(--boot-bone);
+        border-radius: 0.35rem;
+      }
+      .boot-bar span:first-child { width: 2rem; height: 2rem; border-radius: 50%; }
+      .boot-bar span:nth-child(2) { width: 5rem; height: 0.6rem; }
+      .boot-bar span:last-child { margin-left: auto; width: 6.6rem; height: 2rem; border-radius: 1rem; }
+      .boot-frame {
+        display: grid;
+        align-items: center;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(1.25rem, 4vw, 3.5rem);
+        min-height: calc(100svh - 7rem);
+      }
+      .boot-copy span { width: 100%; height: clamp(1.4rem, 4.5vw, 3rem); margin-block: 0.65rem; }
+      .boot-copy span:first-child { width: 6rem; height: 0.65rem; margin-bottom: 1.25rem; }
+      .boot-copy span:nth-child(3) { width: 82%; }
+      .boot-copy span:nth-child(4) { width: 90%; height: 0.65rem; margin-top: 1.4rem; }
+      .boot-copy span:last-child { width: 9rem; height: 2.65rem; margin-top: 1.25rem; border-radius: 2rem; }
+      .boot-art {
+        min-height: clamp(12rem, 62svh, 42rem);
+        border-radius: 1.5rem;
+        border: 1px solid var(--boot-bone);
+        background: color-mix(in srgb, var(--boot-bone) 42%, transparent);
+      }
+      [data-loading-page="notFound"] .boot-frame { position: relative; grid-template-columns: 1fr; }
+      [data-loading-page="notFound"] .boot-copy { z-index: 1; width: min(100%, 42rem); justify-self: center; }
+      [data-loading-page="notFound"] .boot-copy span { margin-inline: auto; }
+      [data-loading-page="notFound"] .boot-art { position: absolute; inset: 8% 22%; }
+      @media (max-width: 767px) {
+        .boot-bar span:nth-child(2) { display: none; }
+        .boot-frame { align-content: start; grid-template-columns: 1fr; padding-top: 1.7rem; }
+        .boot-art { min-height: 34svh; }
+        [data-loading-page="notFound"] .boot-frame { align-content: center; padding-top: 0; }
+        [data-loading-page="notFound"] .boot-art { inset-inline: 7%; }
+      }
+    </style>
     <script>
       (function () {
+        var path = window.location.pathname;
+        document.documentElement.dataset.loadingPage =
+          path === '/' || path === '/index.html' ? 'home' :
+          path === '/contact/' || path === '/contact' ? 'contact' : 'notFound';
         try {
           var theme = localStorage.getItem('eb-theme');
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -27,11 +94,23 @@
             document.documentElement.lang = lang;
           }
         } catch (e) {}
+        var fonts = document.createElement('link');
+        fonts.rel = 'stylesheet';
+        fonts.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,600&family=Geologica:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap';
+        document.head.appendChild(fonts);
       })();
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-skeleton" aria-hidden="true">
+        <div class="boot-bar"><span></span><span></span><span></span></div>
+        <div class="boot-frame">
+          <div class="boot-copy"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="boot-art"></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

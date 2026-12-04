@@ -6,11 +6,11 @@ import { ScrambleLink } from './ScrambleLink';
 import { CONTACT_PATH } from '../routes';
 
 export interface HeaderProps {
+  onHomePage: boolean;
   onContactPage: boolean;
-  onNavigateHome?: (hash?: string) => void;
 }
 
-export function Header({ onContactPage, onNavigateHome }: HeaderProps) {
+export function Header({ onHomePage, onContactPage }: HeaderProps) {
   const { t, theme, toggleTheme } = useApp();
   const dark = theme === 'dark';
   const [menuOpen, setMenuOpen] = useState(false);
@@ -39,19 +39,12 @@ export function Header({ onContactPage, onNavigateHome }: HeaderProps) {
     <header className="fixed top-4 inset-x-0 z-50 pointer-events-none">
       <div className="site-container flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full bg-surface/85 backdrop-blur-md border border-line shadow-sm pointer-events-auto">
         <a
-          href={onContactPage ? '/' : '#hero'}
-          onClick={(e) => {
-            if (onNavigateHome) {
-              e.preventDefault();
-              setMenuOpen(false);
-              onNavigateHome('#hero');
-            }
-          }}
+          href={onHomePage ? '#hero' : '/'}
+          aria-label={`${t.notFound.backHome} · ${t.hero.name}`}
+          onClick={() => setMenuOpen(false)}
           className="flex items-center gap-2 sm:gap-2.5 text-sm font-semibold tracking-tight text-ink hover:text-accent transition-colors shrink-0"
         >
-          <span className="inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-ink text-page font-mono text-[11px] sm:text-xs font-medium">
-            EB
-          </span>
+          <img src={import.meta.env.BASE_URL + 'eb-logo.svg'} alt="" width={32} height={32} className="h-7 w-7 sm:h-8 sm:w-8" />
           <span className="hidden sm:inline">{t.hero.name}</span>
         </a>
 
@@ -59,13 +52,7 @@ export function Header({ onContactPage, onNavigateHome }: HeaderProps) {
           {navLinks.map((link) => (
             <a
               key={link.href}
-              href={onContactPage ? '/' + link.href : link.href}
-              onClick={(e) => {
-                if (onNavigateHome) {
-                  e.preventDefault();
-                  onNavigateHome(link.href);
-                }
-              }}
+              href={onHomePage ? link.href : '/' + link.href}
               className="hover:text-ink transition-colors py-1"
             >
               {link.label}
@@ -121,14 +108,8 @@ export function Header({ onContactPage, onNavigateHome }: HeaderProps) {
             {navLinks.map((link) => (
               <li key={link.href}>
                 <a
-                  href={onContactPage ? '/' + link.href : link.href}
-                  onClick={(e) => {
-                    setMenuOpen(false);
-                    if (onNavigateHome) {
-                      e.preventDefault();
-                      onNavigateHome(link.href);
-                    }
-                  }}
+                  href={onHomePage ? link.href : '/' + link.href}
+                  onClick={() => setMenuOpen(false)}
                   className="block py-2 text-lg font-medium text-ink hover:text-accent transition-colors"
                 >
                   {link.label}
