@@ -1,0 +1,14 @@
+[Unit]
+Description=Ehsan portfolio health API
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/srv/ehsan-portfolio/current/backend
+Environment=ALLOWED_ORIGINS=https://callmex.duckdns.org
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/srv/ehsan-portfolio/current/backend/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8024
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

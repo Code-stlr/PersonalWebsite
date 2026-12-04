@@ -22,7 +22,7 @@ http://{$SITE_DOMAIN:localhost} {
 	import portfolio_headers
 
 	handle /api/* {
-		reverse_proxy 127.0.0.1:8000
+		reverse_proxy {$SITE_API_UPSTREAM:127.0.0.1:8000}
 	}
 
 	@homeAlias path /index.html
@@ -35,10 +35,13 @@ http://{$SITE_DOMAIN:localhost} {
 		file_server
 	}
 
-	handle_errors 404 {
-		import portfolio_headers
-		rewrite /404.html
-		file_server
+	handle_errors {
+		@missing expression {http.error.status_code} == 404
+		handle @missing {
+			import portfolio_headers
+			rewrite * /404.html
+			file_server
+		}
 	}
 }
 
