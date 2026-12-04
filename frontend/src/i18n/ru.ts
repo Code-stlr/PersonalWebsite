@@ -1,6 +1,7 @@
 import type { SiteDictionary } from './types';
 
 export const ru: SiteDictionary = {
+  bootSubtitle: 'Разработчик · Увлекаюсь блокчейном',
   contact: {
     meta: { title: 'Контакты | Эхсан Бали', description: 'Свяжитесь с Эхсаном Бали через его публичные профили.' },
     headline: 'Есть идея для проекта?',

@@ -8,6 +8,7 @@
 | 2026-12-03 | `feat: add contact page and refine portfolio interactions` | Dedicated Contact route, trilingual controls, simplified hero and 404, three-color palette, and modal and motion refinements | Frontend typecheck and production build passed. All three backend tests passed. The private transcript and captures are Git-ignored. |
 | 2026-12-03 | `feat: scatter the hero bust on scroll and expand coursework` | Scroll-driven hero particles, trilingual Machine Learning and Cybersecurity coursework, and removal of the visible sculpture credit link | Production build and three backend tests passed. Chromium verified the hero and coursework. Private transcripts and browser evidence are Git-ignored. |
 | 2026-12-04 | `feat: prepare portfolio for launch` | Current hero and About refinements, EB branding, sculptural 404, loading placeholders, launch metadata, and Caddy changes | TypeScript, production build, three backend tests, and local HTTPS Chromium checks passed. See the mobile Lighthouse results in [Testing_and_Defects.md](Testing_and_Defects.md). |
+| 2026-12-04 | `feat: refine startup and reduce sculpture rendering cost` | Trilingual one-second startup loader, lighter 404 artwork, fewer Home particles on mobile, and square idle EB mark | See the timing, responsive, deployment-config, and browser evidence in [Testing_and_Defects.md](Testing_and_Defects.md). |
 
 | Review finding and reference | Accepted, corrected, or rejected | Reason and verification | Fix or evidence |
 |---|---|---|---|

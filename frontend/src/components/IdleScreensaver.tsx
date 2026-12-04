@@ -160,7 +160,7 @@ export function IdleScreensaver() {
     >
       <div
         ref={markRef}
-        className="absolute left-0 top-0 grid h-[clamp(3.5rem,8vw,5.25rem)] w-[clamp(6.5rem,14vw,10rem)] place-items-center rounded-full border border-line font-mono text-[clamp(1.5rem,4vw,2.5rem)] font-medium text-[color:var(--stone)] will-change-transform"
+        className="absolute left-0 top-0 grid size-[clamp(3.5rem,8vw,5.25rem)] place-items-center border border-line font-mono text-[clamp(1.5rem,4vw,2.5rem)] font-medium text-[color:var(--stone)] will-change-transform"
       >
         EB
       </div>

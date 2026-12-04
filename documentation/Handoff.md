@@ -156,3 +156,20 @@
 - The milestone `feat: prepare portfolio for launch` includes the current hero and About refinements, EB branding, sculptural 404, loading placeholders, launch metadata, and Caddy changes. See [Repository_and_Code_Review.md](Repository_and_Code_Review.md).
 - TypeScript, the production build, three backend tests, and the local HTTPS Chromium checks passed. Fresh mobile Lighthouse scores were 68 for Home, 96 for Contact, and 70 for 404. Home and 404 still had over three seconds of lab blocking time. See [Testing_and_Defects.md](Testing_and_Defects.md).
 - Public deployment and field performance remain pending. The private AI exchange for turn `01a240e9-9546-7892-a763-98a76bff2cd2` belongs in the ignored transcript with the full final reply.
+
+## 2026-12-04 lightweight 404 and mobile hero
+
+- The 404 layers drifting CSS particles behind a static WebP of the original Belvedere Torso. Its copy and Home link remain above the art. Reduced motion stops the drift, and the original mesh and attribution are retained.
+- Home uses 25,000 points on touch-first screens up to 1023 px and 45,000 elsewhere. Chromium verified the actual draw counts and reassembly. See [Testing_and_Defects.md](Testing_and_Defects.md) for route-by-route Lighthouse and cold-load results.
+- The changes are local. The prior GitHub push of `eb7287a` was blocked by automatic approval, and public field measurements remain pending. The exact prompt and final response for turn `01a240f7-18b3-71f2-bd6e-777a3a71e509` are kept in the ignored transcript.
+
+## 2026-12-04 branded startup loader
+
+- Replaced the startup skeleton with a theme-aware serif wordmark and thin cobalt progress bar. The bar stays still under reduced motion. React replaces the loader at mount while the Home artwork can continue loading behind its own placeholder.
+- TypeScript, production build, three backend tests, and local HTTPS Chromium passed. Both CSP hashes match all three built HTML pages. See [Testing_and_Defects.md](Testing_and_Defects.md). The work is local. The private AI transcript records the proposal and implementation turn `01a24104-5dfd-7c92-8fe9-22e992c53db1`.
+
+- The subtitle reads “Developer · Blockchain enthusiast” in English, with matching Kazakh and Russian copy from the existing dictionaries. Verified the language-specific subtitle before React in local HTTPS Chromium. The private AI transcript records turn `01a24109-a51b-7ca1-9dac-6259119a8190`.
+
+- The loader now has a 700 ms minimum and a left-to-right reveal for the name and subtitle. React mounts behind it and the delay is independent of the Home model. Fast, delayed, and reduced-motion startup passed local browser checks. The private AI transcript records turn `01a2410e-9446-7762-8d3b-0b03ff963d25`.
+
+- The startup minimum is now 1,000 ms and the name and subtitle still reveal in about 450 ms. After 60 seconds of inactivity, the idle-only EB mark bounces as a sharp-cornered square. Verified desktop and mobile locally. The private AI transcript records turn `01a24112-47fd-7c20-bac6-ec6c24190145`.

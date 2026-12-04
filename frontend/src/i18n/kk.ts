@@ -1,6 +1,7 @@
 import type { SiteDictionary } from './types';
 
 export const kk: SiteDictionary = {
+  bootSubtitle: 'Әзірлеуші · Блокчейнге қызығамын',
   contact: {
     meta: { title: 'Байланыс | Ехсан Бали', description: 'Ехсан Балимен ашық профильдері арқылы байланысыңыз.' },
     headline: 'Жоба ойыңызда бар ма?',

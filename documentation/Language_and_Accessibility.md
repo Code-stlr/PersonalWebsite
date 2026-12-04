@@ -14,3 +14,5 @@ On December 3, Chromium verified the revised 404 headings, `<html lang>`, and ho
 Owner native-speaker copy review of `kk`, `ru`, and `en` text and deployed production accessibility checks are pending.
 
 On December 3, the header language control became a keyboard-operable dropdown with native names, selected state, Arrow Up/Down, and Escape to close and return focus. The theme switch has a localized accessible name and checked state. The thumb transition is disabled with reduced motion.
+
+On December 4, the startup subtitle was added beneath the wordmark. The initial HTML includes all three dictionary strings and shows only the selected language before React loads. Local HTTPS Chromium verified English, Kazakh, and Russian from 320 px to desktop in both themes. Screenshots are in `documentation/private/startup-subtitle/`.

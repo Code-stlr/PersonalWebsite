@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { env } from 'node:process';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { en } from './src/i18n/en';
+import { DICTIONARIES, LOCALES } from './src/i18n';
 import { getPageMetadata } from './src/pageMetadata';
 import { INDEXABLE_PATHS, type Page } from './src/routes';
 
@@ -16,7 +16,7 @@ function escapeHtml(value: string) {
 }
 
 function pageHtml(template: string, page: Page) {
-  const meta = getPageMetadata(en, page);
+  const meta = getPageMetadata(DICTIONARIES.en, page);
   const head = [
     `<title>${escapeHtml(meta.title)}</title>`,
     `<meta name="description" content="${escapeHtml(meta.description)}" />`,
@@ -58,6 +58,15 @@ function pageHtml(template: string, page: Page) {
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: 'portfolio-boot-subtitle',
+      transformIndexHtml(html) {
+        const subtitles = LOCALES.map((locale) =>
+          `<span lang="${locale}">${escapeHtml(DICTIONARIES[locale].bootSubtitle)}</span>`,
+        );
+        return html.replace('<!-- boot-subtitle -->', () => subtitles.join(''));
+      },
+    },
     {
       name: 'portfolio-pages',
       apply: 'build',

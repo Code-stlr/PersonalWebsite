@@ -1,6 +1,7 @@
 import type { SiteDictionary } from './types';
 
 export const en: SiteDictionary = {
+  bootSubtitle: 'Developer · Blockchain enthusiast',
   contact: {
     meta: { title: 'Contact | Ehsan Bali', description: 'Connect with Ehsan Bali through his public profiles.' },
     headline: 'Have a project in mind?',

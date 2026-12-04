@@ -173,3 +173,43 @@ With Windows loopback available, the backend virtual environment's `python -m py
 | 404 | 70 | 0.93 s | 0.0015 | 3.34 s |
 
 - The initial skeleton, lazy Three.js split, offscreen animation pause, reduced-motion handling, and Caddy compression are in place. The WebGL routes remain the priority for reducing CPU and network cost. Public field measurements are pending deployment.
+
+### December 4 sculpture performance
+
+- TypeScript, the production build, and all three backend tests passed. The remaining 517.20 kB minified Three.js chunk is lazy-loaded by Home. Pytest still reports the Starlette test-client deprecation warning.
+- Local HTTPS Chromium confirmed the real 404 status, keyboard skip link, localized artwork text, separate moving particle layer, and reduced-motion behavior. The 404 requested a single WebP and made no model, decoder, or WebGL chunk requests. Checked 320 px and 390 px portrait, 844 px landscape, and 1440 px desktop in both themes across the run. The first light desktop capture had low contrast behind the description; a localized scrim restored readable copy in the final capture.
+- WebGL draw calls confirmed 25,000 points on touch mobile and 45,000 on desktop. Both rendered the fully dispersed and reassembled frames. The solid Home model and its downloads are unchanged.
+
+| Route | Mobile Lighthouse before → after | LCP before → after | Total blocking time before → after |
+|---|---:|---:|---:|
+| Home | 68 → 67 | 1.68 s → 1.72 s | 3.46 s → 4.36 s |
+| Contact | 96 → 100 | 0.90 s → 0.90 s | 0.21 s → 0 s |
+| 404 | 70 → 74 | 0.93 s → 1.80 s | 3.34 s → 1.33 s |
+
+- Mobile Lighthouse used local HTTPS, simulated throttling, and software WebGL. All three final accessibility scores were 100. The 404 LCP candidate changed from the descriptive paragraph to the WebP sculpture. In Lighthouse network records, the 404 transferred 1,487,394 bytes from the site before and 149,713 bytes after. Home transferred 434,655 bytes before and 435,284 after. The observed Home score and blocking time do not establish a speed gain from the smaller draw.
+- The first Lighthouse pass returned materially different blocking times with the same sculpture approach. Use the final build's measurements as a lab sample. The final reports, comparison script, and reviewed screenshots are in `documentation/private/sculpture-performance-final/`.
+
+- Cold-cache Chromium comparison against baseline commit `eb7287a` at 390 × 844 with local HTTPS, 400 kbps download, 300 ms latency, reduced motion, and external fonts blocked. Page copy is timed at insertion of the main heading. Sculpture time is the first WebGL point draw before the change and the successful WebP load on the updated 404. Times are elapsed from navigation.
+
+| Route | First contentful paint before → after | Heading before → after | Artwork before → after |
+|---|---:|---:|---:|
+| Home | 3.79 s → 3.49 s | 3.36 s → 3.42 s | 10.46 s → 10.48 s |
+| Contact | 3.40 s → 3.48 s | 3.35 s → 3.45 s | — |
+| 404 | 3.53 s → 3.54 s | 3.44 s → 3.47 s | 31.14 s → 3.99 s |
+
+- The cold-run same-origin resource bytes before the 404 artwork was ready fell from 1,480,607 to 143,244. Measurements from both local lab protocols are saved separately. Real-phone and public field measurements remain pending.
+
+### December 4 branded startup loader
+
+- Frontend typecheck, production build, and all three backend tests passed. The Home HTML is 1.58 kB gzipped in this build versus 1.92 kB before replacing the skeleton.
+- Verified both inline CSP hashes in each generated page. Local HTTPS Chromium held the app entry module on Home, Contact, and a genuine 404. It checked the centered wordmark, named indeterminate progress bar, persisted and system themes, English, Kazakh, and Russian page language, and reduced motion at 320, 390, and 1440 px.
+- The first browser run sampled the animation before the browser painted. The corrected check paints the loader before sampling motion and passed in all four scenarios. Releasing the app entry removed the loader when page copy appeared. Holding the Home model separately left the hero's artwork frame visible without keeping the loader. The test script and screenshots are in `documentation/private/startup-loader/`.
+
+- Subtitle follow-up. Frontend typecheck, production build, and all three backend tests passed. Vite development HTML included all three translations. Local HTTPS Chromium verified that only the selected subtitle is visible before React, that it fits at 320 px, and that it sits between the wordmark and progress bar. Both inline CSP hashes match across all three production pages. See `documentation/private/startup-subtitle/`.
+
+### December 4 minimum loader duration
+
+- TypeScript, production build, and three backend tests passed. All three generated HTML pages matched the Caddy hashes. Local HTTPS Chromium observed both a fast desktop load and reduced-motion mobile load keeping the loader for approximately 691 ms from the animation-start event. On Home, a deliberately delayed entry removed the loader as soon as the page committed after the minimum, with the model request still held. The browser checks verified that the mounted page was inert under the loader and usable once it cleared.
+- The initial reduced-motion test treated CSS zero-percent and zero-pixel clip values as different. The corrected assertion verified both represent an entirely visible line. Evidence is in `documentation/private/startup-timing/`.
+
+- One-second loader and square idle logo follow-up. TypeScript, production build, and three backend tests passed. Both CSP hashes matched all three pages. Local HTTPS Chromium observed 979 ms and 999 ms from the animation-start event on fast desktop and reduced-motion mobile loads. Home cleared immediately when the deliberately delayed entry finally mounted. The simulated idle clock verified activation at 60 seconds, zero corner radius, equal sides (84 px desktop, 56 px mobile), movement, a color change at a wall collision, and Escape to wake. Script and screenshots are in `documentation/private/loader-and-square-idle/`.

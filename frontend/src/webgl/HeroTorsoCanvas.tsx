@@ -4,7 +4,8 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 
-const POINT_COUNT = 45_000;
+const DESKTOP_POINT_COUNT = 45_000;
+const MOBILE_POINT_COUNT = 25_000;
 const ASSET_ROOT = import.meta.env.BASE_URL;
 
 const headPoseShader = /* glsl */ `
@@ -82,7 +83,7 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-function sampleSurface(model: THREE.Object3D) {
+function sampleSurface(model: THREE.Object3D, pointCount: number) {
   const surfaces: { sampler: MeshSurfaceSampler; mesh: THREE.Mesh; endArea: number }[] = [];
   const triangle = new THREE.Triangle();
   let totalArea = 0;
@@ -106,13 +107,13 @@ function sampleSurface(model: THREE.Object3D) {
   });
   if (!surfaces.length) throw new Error('Bust has no sampleable surface');
 
-  const positions = new Float32Array(POINT_COUNT * 3);
-  const normals = new Float32Array(POINT_COUNT * 3);
-  const random = new Float32Array(POINT_COUNT);
+  const positions = new Float32Array(pointCount * 3);
+  const normals = new Float32Array(pointCount * 3);
+  const random = new Float32Array(pointCount);
   const tempPos = new THREE.Vector3();
   const tempNorm = new THREE.Vector3();
 
-  for (let i = 0; i < POINT_COUNT; i++) {
+  for (let i = 0; i < pointCount; i++) {
     const area = Math.random() * totalArea;
     const surface = surfaces.find(({ endArea }) => area < endArea)!;
     surface.sampler.sample(tempPos, tempNorm);
@@ -134,19 +135,20 @@ interface HeroTorsoCanvasProps {
   reducedMotion: boolean;
   ariaLabel: string;
   scrollProgress?: RefObject<number>;
-  variant?: 'hero' | 'notFound';
 }
 
 // Anatomy study 2.0 Basemesh Human Male Body by zeroran (Sketchfab), CC BY 4.0.
 // Source, license, and modifications: public/bust-attribution.txt.
-export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrollProgress, variant = 'hero' }: HeroTorsoCanvasProps) {
+export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrollProgress }: HeroTorsoCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const updateAppearanceRef = useRef<((theme: 'light' | 'dark', reducedMotion: boolean) => void) | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const isHero = variant === 'hero';
+    const pointCount = window.matchMedia('(pointer: coarse) and (max-width: 1023px)').matches
+      ? MOBILE_POINT_COUNT
+      : DESKTOP_POINT_COUNT;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -162,7 +164,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
     const group = new THREE.Group();
     const solid = new THREE.Group();
-    group.rotation.y = isHero ? -0.82 : -0.28;
+    group.rotation.y = -0.82;
     group.add(solid);
     scene.add(group);
 
@@ -214,7 +216,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
     const pointer = new THREE.Vector2();
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!isHero || event.pointerType !== 'mouse' || reduced || !visible) return;
+      if (event.pointerType !== 'mouse' || reduced || !visible) return;
       pointer.set(
         THREE.MathUtils.clamp(event.clientX / window.innerWidth * 2 - 1, -1, 1),
         THREE.MathUtils.clamp(event.clientY / window.innerHeight * 2 - 1, -1, 1),
@@ -263,12 +265,11 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
       if (!width || !height) return;
       const stacked = width < 1024;
       camera.aspect = width / height;
-      const heroSpan = stacked ? Math.max(1.22, 0.54 / camera.aspect) : 0.86;
-      const verticalSpan = isHero ? heroSpan : Math.max(0.82, 0.65 / camera.aspect);
+      const verticalSpan = stacked ? Math.max(1.22, 0.54 / camera.aspect) : 0.86;
       const distance = verticalSpan / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-      const targetX = isHero ? (stacked ? 0.025 : -verticalSpan * camera.aspect * 0.235) : 0;
+      const targetX = stacked ? 0.025 : -verticalSpan * camera.aspect * 0.235;
       const stackedLift = THREE.MathUtils.clamp((height - 800) / 1500, 0, 0.13);
-      const targetY = isHero && stacked ? 1.87 - stackedLift : 1.47;
+      const targetY = stacked ? 1.87 - stackedLift : 1.47;
       camera.position.set(targetX, targetY, distance);
       camera.lookAt(targetX, targetY, 0);
       camera.updateProjectionMatrix();
@@ -313,19 +314,11 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
 
     const draco = new DRACOLoader().setDecoderPath(`${ASSET_ROOT}draco/`).setWorkerLimit(1);
     const loader = new GLTFLoader().setDRACOLoader(draco);
-    const asset = isHero ? 'bust.glb' : 'belvedere-torso.glb';
-    const bustLoad = loader.loadAsync(ASSET_ROOT + asset).then(({ scene: model }) => {
+    const bustLoad = loader.loadAsync(ASSET_ROOT + 'bust.glb').then(({ scene: model }) => {
       try {
         if (disposed) return;
-        if (!isHero) {
-          const bounds = new THREE.Box3().setFromObject(model, true);
-          const scale = 0.70 / bounds.getSize(new THREE.Vector3()).y;
-          model.scale.setScalar(scale);
-          model.position.copy(bounds.getCenter(new THREE.Vector3())).multiplyScalar(-scale);
-          model.position.y += 1.47;
-        }
         // Bake both layers into the same upright space for head and neck motion.
-        const cloud = new THREE.Points(sampleSurface(model), particles);
+        const cloud = new THREE.Points(sampleSurface(model, pointCount), particles);
         cloud.frustumCulled = false;
         group.add(cloud);
         model.traverse((object) => {
@@ -347,7 +340,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
     }).catch((error: unknown) => {
       if (!disposed) {
         container.dataset.modelSettled = '';
-        console.warn(`Could not load ${asset}.`, error);
+        console.warn('Could not load bust.glb.', error);
       }
     });
 
@@ -370,7 +363,7 @@ export default function HeroTorsoCanvas({ theme, reducedMotion, ariaLabel, scrol
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [scrollProgress, variant]);
+  }, [scrollProgress]);
 
   useEffect(() => {
     updateAppearanceRef.current?.(theme, reducedMotion);

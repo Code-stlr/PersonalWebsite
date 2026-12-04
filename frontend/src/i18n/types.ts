@@ -33,6 +33,7 @@ export interface SiteDictionary {
     description: string;
   };
   skipToContent: string;
+  bootSubtitle: string;
   contact: {
     meta: { title: string; description: string };
     headline: string;

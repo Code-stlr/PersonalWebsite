@@ -2,4 +2,4 @@ Belvedere Torso
 Credit: re1monsen (https://sketchfab.com/re1monsen)
 Source: https://sketchfab.com/3d-models/belvedere-torso-1697610b963742568ff624078d01bd76
 License: Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/)
-Changes: Removed unused textures and material data, reframed the mesh, and applied a charcoal material and particle effect.
+Changes: Removed unused textures and material data, reframed the mesh, applied a charcoal material, and rendered light and dark WebP stills.

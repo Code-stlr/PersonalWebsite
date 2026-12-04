@@ -69,6 +69,16 @@
 - The branded 404 uses Belvedere Torso and the existing theme-aware shader. Removed texture and material data that the shader does not use and retained the source model's author and license notice. The model is loaded only on the error view.
 - Build output includes separate HTML heads for Home, Contact, and 404. An HTTPS `SITE_URL` supplies the canonical URLs, Open Graph and X card image URLs, and the sitemap. The 404 has its own title and description, a `noindex` directive, and a true 404 response in Caddy.
 
+## December 4 sculpture performance
+
+- The 404 displays a transparent, theme-matched WebP rendered from the same Belvedere Torso mesh. The 44 decorative cobalt particles drift in two CSS layers behind it. Reduced motion stops the drift. Localized alternative text and the attribution file remain available. The original mesh is retained in `frontend/artwork/` outside the production public directory.
+- Home samples 25,000 points for a coarse pointer at viewport widths up to 1023 px and 45,000 points for other inputs. Both densities use the existing scroll-driven breakup and reassembly.
+
+## December 4 startup loader
+
+- The inline HTML shows the centered Ehsan Bali wordmark and a named indeterminate cobalt progress bar. The early theme script selects the light or dark palette. The wordmark uses the site's existing serif stack and can paint with the system fallback. Reduced motion keeps the bar still.
+- React replaces the loader with the page at mount. Home's art frame remains visible independently while the WebGL model loads. The new inline script and style hashes are recorded in Caddy.
+
 ## Defects Caught & Resolved During T4 / M1 Build
 1. **`@types/react-dom@^18.3.18` not found on npm:** Updated `@types/react` and `@types/react-dom` to `^18.3.0`; `npm install` completed with `0 vulnerabilities`.
 2. **Vite chunk-split warning on `HeroTorsoCanvas.tsx`:** `COINS` was imported statically from `HeroTorsoCanvas.tsx` in `HeroSection.tsx`, preventing lazy chunk splitting. Moved `COINS` to `src/i18n/index.ts`; Vite cleanly emitted `HeroTorsoCanvas` (`16.39 kB`) and `vendor-three` (`463.26 kB`) as separate lazy chunks.
@@ -77,3 +87,7 @@
    - Replaced the single-capsule SDF hand with a dedicated anatomical sampler (`sampleArticulatedHand`: wrist cuff, cupped palm, 4 distinct 3-segment fingers, opposable thumb, `2,600` desktop / `1,600` mobile points) and tightened shader particle splats (`1.15–4.4 px`, `smoothstep(0.5, 0.24, d)`), later tuning wrist/palm density balance (`wristBudget = 0.075`, `palmBudget = 0.21`) and idle coin yaw (`0.09` rad) for maximum legibility.
    - Removed the `[BTC | ETH | SOL]` coin selection pill bar (`HeroSection.tsx`) and dead `i18n` keys; replaced `160×160` canvas text rasterization with deterministic 3D milled-edge vector/parametric `BTC`, `ETH`, and `SOL` relief sharing the exact sculptural palette and per-coin `localCoin.z` bevel relief, managed by single-source cycling inside `HeroTorsoCanvas.tsx`.
    - Eliminated scroll-frame React re-renders (`scrollProgressRef` + direct DOM style/text updates), raised `SmokeTrailCanvas` to `z-30`, wired Lenis smooth anchor scrolling (`App.tsx` with `-88px` offset) + `scroll-mt-24 sm:scroll-mt-28` section clearance, upgraded `01 EnsoPay` to a 2-column internal editorial card layout, improved inactive filter/tab contrast (`text-ink/80`), tightened `<340px` mobile header sizing, centered `390×844` mobile torso/coin camera framing (`camX = 0.28, camY = 1.02, camZ >= 5.9, points.y = -0.52`), and added `Tab`/`Shift+Tab` modal focus traps + `AboutSection` tablist arrow-key navigation.
+
+## December 4 startup timing
+
+- The loader sits outside the React root. The name and localized subtitle reveal from left to right, with a 700 ms minimum display and an independent progress animation. React mounts behind the overlay, and the app root stays inert until the loader clears. Reduced motion keeps the text and bar static while preserving the minimum.
