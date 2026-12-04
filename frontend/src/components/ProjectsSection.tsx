@@ -174,7 +174,7 @@ export function ProjectsSection() {
                       </p>
                     </div>
 
-                    <div className="mt-6 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-4">
+                    <div className="mt-6 pt-5 border-t border-line flex flex-col items-start gap-4">
                       <div className="flex flex-wrap gap-2">
                         {project.stack.map((tech) => (
                           <span

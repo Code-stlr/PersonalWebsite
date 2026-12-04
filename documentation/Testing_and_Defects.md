@@ -213,3 +213,20 @@ With Windows loopback available, the backend virtual environment's `python -m py
 - The initial reduced-motion test treated CSS zero-percent and zero-pixel clip values as different. The corrected assertion verified both represent an entirely visible line. Evidence is in `documentation/private/startup-timing/`.
 
 - One-second loader and square idle logo follow-up. TypeScript, production build, and three backend tests passed. Both CSP hashes matched all three pages. Local HTTPS Chromium observed 979 ms and 999 ms from the animation-start event on fast desktop and reduced-motion mobile loads. Home cleared immediately when the deliberately delayed entry finally mounted. The simulated idle clock verified activation at 60 seconds, zero corner radius, equal sides (84 px desktop, 56 px mobile), movement, a color change at a wall collision, and Escape to wake. Script and screenshots are in `documentation/private/loader-and-square-idle/`.
+
+### December 4 idle and away tab titles
+
+- TypeScript, production build, and three backend tests passed. Local HTTPS Chromium verified the one-minute screensaver title, wake restoration, hidden-tab override, return to the normal page title, and stable metadata in English on Home, Kazakh on Contact, and Russian on 404. Playwright tab activation did not emit a visibility change in this setup, so the final check explicitly exercised hidden and visible states and their events. Evidence is in `documentation/private/tab-titles/`.
+
+### December 4 responsive header and mobile menu
+
+- TypeScript, production build, and all three backend tests passed. The local HTTPS Chromium matrix passed in English, Kazakh, and Russian, light and dark themes, and at 320, 390, 767, 768, and 1440 px. It checked centered desktop links, theme and language controls, opening by keyboard, Escape focus restoration, disclosure reset on desktop resize, the current-section marker, anchor navigation, and route navigation from the 404. Local screenshots and script are in `documentation/private/responsive-navigation/`.
+
+### December 4 project card button alignment
+
+- Shorter tags let the University System action stay on the same flex row in the old layout. The shared standard card footer now puts the action on its own left-aligned row below the tags. TypeScript and production build passed. Local HTTPS Chromium verified layout and University System dialog focus restoration at 1512 px English, 768 px Russian, and 320 px Kazakh. Evidence is in `documentation/private/project-card-alignment/`.
+
+### December 4 Kazakh and Russian copy rewrite
+
+- TypeScript, default production build, production build with a reserved test origin, and all three backend tests passed. Dictionary checks confirmed matching structure, project identifiers, categories, list lengths and ordering, with localized About text allowed to use a different number of natural-language fragments.
+- Local HTTPS Chromium tested both languages at 320 px and 1440 px with fallback fonts. All five project dialogs and coursework groups, Contact, privacy, 404, social-image alternative text, language switching, and preference persistence passed. The first harness expected only four case study subsections; the corrected check verified all six. The Kazakh Contact heading was shortened after the first 320 px visual pass and retested. Screenshots and the script are in `documentation/private/ru-kk-copy/`.

@@ -10,13 +10,16 @@ export const en: SiteDictionary = {
     profiles: 'Public profiles',
   },
   screensaver: { wakeHint: 'Move, tap, or press a key to return' },
+  tabTitles: { idle: 'Fell Sleep?', away: 'Comeback im waiting' },
   meta: {
     title: 'Ehsan Bali — Software & Blockchain Portfolio',
     description:
       'Portfolio of Ehsan Bali, 3rd-year Information Systems student at KBTU. Systems, full-stack web, bots, and blockchain engineering.',
+    socialImageAlt: 'Ehsan Bali portfolio with the cobalt EB monogram',
   },
   skipToContent: 'Skip to main content',
   nav: {
+    primaryLabel: 'Main navigation',
     projects: 'Projects',
     about: 'About',
     interests: 'Interests',
@@ -30,9 +33,8 @@ export const en: SiteDictionary = {
   },
   hero: {
     name: 'Ehsan Bali',
-    headlinePrefix: 'Engineering ',
+    headline: 'Engineering resilient systems in motion.',
     headlineAccent: 'resilient',
-    headlineSuffix: ' systems in motion.',
     intro:
       '3rd-year Information Systems student at KBTU. Builder at heart, blockchain enthusiast, future Solana & DeFi developer, and swimmer.',
     primaryCta: 'View Projects',

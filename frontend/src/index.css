@@ -64,6 +64,19 @@ body {
   scroll-margin-top: var(--anchor-clearance);
 }
 
+.mobile-nav-link[aria-current] {
+  color: var(--fg);
+}
+
+.mobile-nav-link[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--accent);
+}
+
 .case-study-scroll {
   scrollbar-width: none;
 }

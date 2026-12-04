@@ -91,3 +91,7 @@
 ## December 4 startup timing
 
 - The loader sits outside the React root. The name and localized subtitle reveal from left to right, with a 700 ms minimum display and an independent progress animation. React mounts behind the overlay, and the app root stays inert until the loader clears. Reduced motion keeps the text and bar static while preserving the minimum.
+
+## December 4 responsive navigation
+
+- The header uses a straighter silhouette and centered persistent desktop navigation. Mobile exposes large stacked links beneath the toolbar. The current contact route or home section has a cobalt square, while theme and language remain in the toolbar.

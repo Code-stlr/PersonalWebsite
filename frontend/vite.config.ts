@@ -36,6 +36,7 @@ function pageHtml(template: string, page: Page) {
     if (siteUrl) {
       const imageUrl = escapeHtml(new URL('/social-preview.png', siteUrl).href);
       const canonical = escapeHtml(new URL(INDEXABLE_PATHS[page], siteUrl).href);
+      const imageAlt = escapeHtml(DICTIONARIES.en.meta.socialImageAlt);
       head.push(
         `<link rel="canonical" href="${canonical}" />`,
         `<meta property="og:url" content="${canonical}" />`,
@@ -43,9 +44,9 @@ function pageHtml(template: string, page: Page) {
         '<meta property="og:image:type" content="image/png" />',
         '<meta property="og:image:width" content="1200" />',
         '<meta property="og:image:height" content="630" />',
-        '<meta property="og:image:alt" content="Ehsan Bali portfolio with the cobalt EB monogram" />',
+        `<meta property="og:image:alt" content="${imageAlt}" />`,
         `<meta name="twitter:image" content="${imageUrl}" />`,
-        '<meta name="twitter:image:alt" content="Ehsan Bali portfolio with the cobalt EB monogram" />',
+        `<meta name="twitter:image:alt" content="${imageAlt}" />`,
       );
     }
   }

@@ -20,18 +20,31 @@ function PortfolioShell() {
   const screensaverActive = useIdleScreensaver(reducedMotion);
   const [page, setPage] = useState(() => getPage(window.location.pathname));
   const [pendingHash, setPendingHash] = useState<string | null>(() => page === 'home' ? window.location.hash || null : null);
+  const { title, description } = getPageMetadata(t, page);
+  const { socialImageAlt } = t.meta;
 
   useEffect(() => {
-    const meta = getPageMetadata(t, page);
-    document.title = meta.title;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
+    const updateTabTitle = () => {
+      if (document.hidden) document.title = t.tabTitles.away;
+      else document.title = screensaverActive ? t.tabTitles.idle : title;
+    };
+    updateTabTitle();
+    document.addEventListener('visibilitychange', updateTabTitle);
+    return () => document.removeEventListener('visibilitychange', updateTabTitle);
+  }, [screensaverActive, t.tabTitles, title]);
+
+  useEffect(() => {
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
     for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
-      document.querySelector(selector)?.setAttribute('content', meta.title);
+      document.querySelector(selector)?.setAttribute('content', title);
     }
     for (const selector of ['meta[property="og:description"]', 'meta[name="twitter:description"]']) {
-      document.querySelector(selector)?.setAttribute('content', meta.description);
+      document.querySelector(selector)?.setAttribute('content', description);
     }
-  }, [page, t]);
+    for (const selector of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) {
+      document.querySelector(selector)?.setAttribute('content', socialImageAlt);
+    }
+  }, [description, socialImageAlt, title]);
 
   useEffect(() => {
     const onPopState = () => {

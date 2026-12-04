@@ -16,3 +16,9 @@ Owner native-speaker copy review of `kk`, `ru`, and `en` text and deployed produ
 On December 3, the header language control became a keyboard-operable dropdown with native names, selected state, Arrow Up/Down, and Escape to close and return focus. The theme switch has a localized accessible name and checked state. The thumb transition is disabled with reduced motion.
 
 On December 4, the startup subtitle was added beneath the wordmark. The initial HTML includes all three dictionary strings and shows only the selected language before React loads. Local HTTPS Chromium verified English, Kazakh, and Russian from 320 px to desktop in both themes. Screenshots are in `documentation/private/startup-subtitle/`.
+
+On December 4, browser tab state copy was added in English, Kazakh, and Russian. The normal localized page title returns after waking or returning. Page descriptions and social-share metadata keep the normal localized text.
+
+On December 4, the responsive header gained a localized primary navigation label and a programmatic current-location marker. Mobile uses a keyboard-accessible disclosure. Escape restores focus to its trigger. Language, theme, and menu controls use 44 px minimum height.
+
+On December 4, rewrote the Russian and Kazakh dictionaries with the ru-kz-localization skill. The copy covers Home, the five case studies, coursework, interests, contact and privacy, startup and idle/away titles, 404, accessible control names, and metadata. Project brands and technical product names retain their official spellings. The two descriptive project names and the matching coursework references are localized. The hero title is a single sentence per language and retains the highlighted word.

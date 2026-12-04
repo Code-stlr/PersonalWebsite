@@ -173,3 +173,24 @@
 - The loader now has a 700 ms minimum and a left-to-right reveal for the name and subtitle. React mounts behind it and the delay is independent of the Home model. Fast, delayed, and reduced-motion startup passed local browser checks. The private AI transcript records turn `01a2410e-9446-7762-8d3b-0b03ff963d25`.
 
 - The startup minimum is now 1,000 ms and the name and subtitle still reveal in about 450 ms. After 60 seconds of inactivity, the idle-only EB mark bounces as a sharp-cornered square. Verified desktop and mobile locally. The private AI transcript records turn `01a24112-47fd-7c20-bac6-ec6c24190145`.
+
+## 2026-12-04 idle and away browser-tab titles
+
+- The preceding startup and sculpture milestone is on GitHub main at `49a1e1f`. The current tab-title update is local. The English screensaver and hidden-tab titles are “Fell Sleep?” and “Comeback im waiting”, with localized Kazakh and Russian equivalents. The normal route title returns on wake or return. Verification is in [Testing_and_Defects.md](Testing_and_Defects.md) and the private transcript records turn `01a24117-8a2c-79a0-8e1b-23c09f3e50da`.
+
+## 2026-12-04 responsive navigation
+
+- The local header redesign keeps desktop links visible and centered. Mobile adds large stacked links and a current-section marker. The language and theme controls remain in both layouts. Local HTTPS Chromium passed six scenarios. Screenshots and verification are linked in [Testing_and_Defects.md](Testing_and_Defects.md). The private AI transcript records turn `01a24120-03e8-78c2-bc03-da883cf643d0`.
+
+## 2026-12-04 project card button alignment
+
+- Standard project cards now place the case study button left-aligned below the tag row. Verified all three languages at desktop, tablet, and mobile sizes. The update is local. The private AI transcript records turn `01a24124-35d0-7413-8f3a-1e1b52bd3de7`.
+
+## 2026-12-04 Kazakh and Russian copy rewrite
+
+- Both site dictionaries were rewritten with ru-kz-localization, including projects, coursework, privacy, page titles, and accessible controls. Vite and React use localized social-image alternative text where a share image is configured. Browser QA passed at 320 px and 1440 px. The changes are local, and the private AI transcript records turn `01a24126-dc4b-7cd3-8d71-f7475486bc7c`.
+
+## 2026-12-04 release candidate for Azure
+
+- Prepared the tab-title, responsive navigation, project card, and locale updates for release. TypeScript, the production build for the public origin, and all three backend tests passed. Vite warned about the size of the Three.js chunk.
+- Public DNS resolved to the Azure VPS. Caddy and the three existing HTTPS sites responded before deployment. See [Deployment_and_Launch.md](Deployment_and_Launch.md) for the launch outcome.

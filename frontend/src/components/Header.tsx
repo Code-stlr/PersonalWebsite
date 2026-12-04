@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LanguageSelector } from './LanguageSelector';
 import { ScrambleLink } from './ScrambleLink';
 import { CONTACT_PATH } from '../routes';
+
+const SECTION_LINKS = ['projects', 'about', 'interests'] as const;
+const HOME_SECTIONS = ['hero', ...SECTION_LINKS] as const;
+const MOBILE_LINK = 'mobile-nav-link relative flex min-h-12 items-center py-2.5 pl-7 pr-2 text-[clamp(1.75rem,5.75vw,2.75rem)] font-medium leading-tight tracking-tight text-muted transition-colors hover:text-ink';
 
 export interface HeaderProps {
   onHomePage: boolean;
@@ -14,46 +18,85 @@ export function Header({ onHomePage, onContactPage }: HeaderProps) {
   const { t, theme, toggleTheme } = useApp();
   const dark = theme === 'dark';
   const [menuOpen, setMenuOpen] = useState(false);
+  const [currentSection, setCurrentSection] = useState<typeof HOME_SECTIONS[number]>('hero');
+  const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenuOpen(false);
     };
-    window.addEventListener('keydown', onKeyDown, true);
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) setMenuOpen(false);
+    };
+    closeOnDesktop();
+    desktop.addEventListener('change', closeOnDesktop);
+    document.addEventListener('pointerdown', closeOutside);
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown, true);
+      desktop.removeEventListener('change', closeOnDesktop);
+      document.removeEventListener('pointerdown', closeOutside);
     };
   }, [menuOpen]);
 
-  const navLinks = [
-    { href: '#projects', label: t.nav.projects },
-    { href: '#about', label: t.nav.about },
-    { href: '#interests', label: t.nav.interests },
-  ];
+  useEffect(() => {
+    if (!menuOpen || !onHomePage) return;
+    const sections = HOME_SECTIONS.map((id) => ({ id, element: document.getElementById(id) })).reverse();
+    let frame = 0;
+    const updateSection = () => {
+      frame = 0;
+      const readingLine = Math.min(240, window.innerHeight * 0.35);
+      const current = sections.find(({ element }) => element && element.getBoundingClientRect().top <= readingLine);
+      setCurrentSection(current?.id ?? 'hero');
+    };
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(updateSection);
+    };
+    updateSection();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
+  }, [menuOpen, onHomePage]);
+
+  const navLinks = SECTION_LINKS.map((id) => ({ id, label: t.nav[id] }));
+  const homeLink = (id: string) => `${onHomePage ? '' : '/'}#${id}`;
 
   return (
-    <header className="fixed top-4 inset-x-0 z-50 pointer-events-none">
-      <div className="site-container flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full bg-surface/85 backdrop-blur-md border border-line shadow-sm pointer-events-auto">
+    <header
+      ref={headerRef}
+      className="fixed inset-x-0 top-4 z-50 pointer-events-none"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !menuOpen) return;
+        event.preventDefault();
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }}
+    >
+      <div className="site-container grid grid-cols-[1fr_auto] items-center gap-2 rounded-md border border-line bg-surface/95 px-2.5 py-1.5 shadow-sm backdrop-blur-md pointer-events-auto md:grid-cols-[1fr_auto_1fr] md:px-4">
         <a
           href={onHomePage ? '#hero' : '/'}
           aria-label={`${t.notFound.backHome} · ${t.hero.name}`}
           onClick={() => setMenuOpen(false)}
-          className="flex items-center gap-2 sm:gap-2.5 text-sm font-semibold tracking-tight text-ink hover:text-accent transition-colors shrink-0"
+          className="flex min-h-11 min-w-11 items-center justify-center gap-2 justify-self-start text-sm font-semibold tracking-tight text-ink transition-colors hover:text-accent lg:justify-start"
         >
           <img src={import.meta.env.BASE_URL + 'eb-logo.svg'} alt="" width={32} height={32} className="h-7 w-7 sm:h-8 sm:w-8" />
-          <span className="hidden sm:inline">{t.hero.name}</span>
+          <span className="hidden lg:inline">{t.hero.name}</span>
         </a>
 
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-3 lg:gap-6 text-sm text-muted">
+        <nav aria-label={t.nav.primaryLabel} className="hidden items-center gap-4 text-sm text-muted md:flex lg:gap-7">
           {navLinks.map((link) => (
             <a
-              key={link.href}
-              href={onHomePage ? link.href : '/' + link.href}
-              className="hover:text-ink transition-colors py-1"
+              key={link.id}
+              href={homeLink(link.id)}
+              className="inline-flex min-h-11 items-center whitespace-nowrap transition-colors hover:text-ink"
             >
               {link.label}
             </a>
@@ -62,11 +105,11 @@ export function Header({ onHomePage, onContactPage }: HeaderProps) {
             href={CONTACT_PATH}
             label={t.nav.contact}
             aria-current={onContactPage ? 'page' : undefined}
-            className="py-1 transition-colors hover:text-ink aria-[current=page]:text-ink"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-ink aria-[current=page]:text-ink"
           />
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
           <LanguageSelector onOpen={() => setMenuOpen(false)} />
 
           <button
@@ -76,11 +119,11 @@ export function Header({ onHomePage, onContactPage }: HeaderProps) {
             aria-label={t.nav.darkTheme}
             title={dark ? t.nav.themeToLight : t.nav.themeToDark}
             onClick={toggleTheme}
-            className="relative h-9 w-16 shrink-0 rounded-full border border-line bg-gradient-to-br from-surface to-surface-alt shadow-inner transition-colors hover:border-accent/65"
+            className="relative h-11 w-16 shrink-0 rounded-md border border-line bg-surface-alt transition-colors hover:border-accent/65"
           >
             <span
               aria-hidden="true"
-              className={'absolute left-[3px] top-[3px] grid h-7 w-7 place-items-center rounded-full border border-accent bg-accent text-on-accent shadow-sm motion-safe:transition-transform motion-safe:duration-300 ' +
+              className={'absolute left-[3px] top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-sm border border-accent bg-accent text-on-accent motion-safe:transition-transform motion-safe:duration-300 ' +
                 (dark ? 'translate-x-7' : 'translate-x-0')}
             >
               {dark ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
@@ -88,46 +131,49 @@ export function Header({ onHomePage, onContactPage }: HeaderProps) {
           </button>
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
             aria-label={menuOpen ? t.nav.menuClose : t.nav.menuOpen}
-            className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface-alt text-ink shrink-0"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-surface-alt text-ink transition-colors hover:border-accent aria-expanded:border-accent aria-expanded:text-accent md:hidden"
           >
-            {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+            {menuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <nav
-          aria-label="Mobile"
-          className="md:hidden site-container mt-2 rounded-3xl border border-line bg-surface p-5 shadow-lg pointer-events-auto"
-        >
-          <ul className="flex flex-col gap-3">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={onHomePage ? link.href : '/' + link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="block py-2 text-lg font-medium text-ink hover:text-accent transition-colors"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-            <li>
-              <ScrambleLink
-                href={CONTACT_PATH}
-                label={t.nav.contact}
+      <nav
+        id="mobile-navigation"
+        aria-label={t.nav.primaryLabel}
+        hidden={!menuOpen}
+        className="site-container mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-md border border-line bg-surface px-3 py-2 shadow-lg pointer-events-auto md:hidden"
+      >
+        <ul className="divide-y divide-line">
+          {[{ id: 'hero', label: t.footer.home }, ...navLinks].map((link) => (
+            <li key={link.id}>
+              <a
+                href={homeLink(link.id)}
                 onClick={() => setMenuOpen(false)}
-                aria-current={onContactPage ? 'page' : undefined}
-                className="block py-2 text-lg font-medium text-ink transition-colors hover:text-accent"
-              />
+                aria-current={onHomePage && currentSection === link.id ? 'location' : undefined}
+                className={MOBILE_LINK}
+              >
+                {link.label}
+              </a>
             </li>
-          </ul>
-        </nav>
-      )}
+          ))}
+          <li>
+            <ScrambleLink
+              href={CONTACT_PATH}
+              label={t.nav.contact}
+              onClick={() => setMenuOpen(false)}
+              aria-current={onContactPage ? 'page' : undefined}
+              className={MOBILE_LINK}
+            />
+          </li>
+        </ul>
+      </nav>
     </header>
   );
 }

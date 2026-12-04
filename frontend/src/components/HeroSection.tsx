@@ -8,6 +8,8 @@ const HeroTorsoCanvas = lazy(() => import('../webgl/HeroTorsoCanvas'));
 
 export function HeroSection({ pauseSculpture }: { pauseSculpture: boolean }) {
   const { t, theme, reducedMotion } = useApp();
+  const { headline, headlineAccent } = t.hero;
+  const accentIndex = headline.indexOf(headlineAccent);
   const runwayRef = useRef<HTMLElement>(null);
   const sculptureProgress = useRef(0);
   const scrollCueRef = useRef<HTMLDivElement>(null);
@@ -82,11 +84,13 @@ export function HeroSection({ pauseSculpture }: { pauseSculpture: boolean }) {
                 {t.hero.name}
               </p>
               <h1 className="text-[clamp(2.25rem,5.1vw,4.55rem)] font-semibold tracking-[-0.035em] leading-[0.98] text-ink">
-                {t.hero.headlinePrefix}
-                <span className="font-serif italic font-medium text-accent">
-                  {t.hero.headlineAccent}
-                </span>
-                {t.hero.headlineSuffix}
+                {accentIndex < 0 ? headline : (
+                  <>
+                    {headline.slice(0, accentIndex)}
+                    <span className="font-serif italic font-medium text-accent">{headlineAccent}</span>
+                    {headline.slice(accentIndex + headlineAccent.length)}
+                  </>
+                )}
               </h1>
             </div>
 

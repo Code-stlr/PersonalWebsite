@@ -64,7 +64,7 @@ export function LanguageSelector({ onOpen }: { onOpen: () => void }) {
           if (!open) onOpen();
           setOpen(!open);
         }}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface-alt/70 px-2.5 text-xs font-medium text-ink transition-colors hover:border-accent/65 lg:min-w-[122px] lg:gap-2 lg:px-3"
+        className="inline-flex h-11 items-center gap-1.5 rounded-md border border-line bg-surface-alt px-2.5 text-xs font-medium text-ink transition-colors hover:border-accent/65 lg:min-w-[122px] lg:gap-2 lg:px-3"
       >
         <Globe2 className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
         <span id={`${optionsId}-label`} className="sr-only">{t.nav.langLabel}</span>
@@ -84,7 +84,7 @@ export function LanguageSelector({ onOpen }: { onOpen: () => void }) {
         hidden={!open}
         role="group"
         aria-label={t.nav.langLabel}
-        className="absolute -right-5 top-full z-10 mt-4 w-48 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-xl sm:right-0 lg:w-56"
+        className="absolute -right-5 top-full z-10 mt-3.5 w-48 divide-y divide-line overflow-hidden rounded-md border border-line bg-surface shadow-xl sm:right-0 lg:w-56"
       >
         {LOCALES.map((code) => (
           <button

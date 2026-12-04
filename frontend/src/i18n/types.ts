@@ -28,9 +28,11 @@ export interface CourseGroup {
 
 export interface SiteDictionary {
   screensaver: { wakeHint: string };
+  tabTitles: { idle: string; away: string };
   meta: {
     title: string;
     description: string;
+    socialImageAlt: string;
   };
   skipToContent: string;
   bootSubtitle: string;
@@ -42,6 +44,7 @@ export interface SiteDictionary {
     profiles: string;
   };
   nav: {
+    primaryLabel: string;
     projects: string;
     about: string;
     interests: string;
@@ -55,9 +58,8 @@ export interface SiteDictionary {
   };
   hero: {
     name: string;
-    headlinePrefix: string;
+    headline: string;
     headlineAccent: string;
-    headlineSuffix: string;
     intro: string;
     primaryCta: string;
     secondaryCta: string;
