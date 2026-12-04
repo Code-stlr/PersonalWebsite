@@ -6,6 +6,8 @@
 
 A personal portfolio featuring software projects, selected coursework, and interests. The site supports English, Kazakh, and Russian, with light and dark themes. Its Three.js hero uses a particle sculpture and respects reduced-motion preferences.
 
+![Portfolio homepage in dark mode with the Three.js particle sculpture](assets/portfolio-dark.webp)
+
 ## Project structure
 
 | Directory | Contents |

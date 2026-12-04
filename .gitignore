@@ -25,7 +25,9 @@ desktop.ini
 
 # Local coursework and evidence
 /AGENTS.md
-/docs/
+/docs/*
+!/docs/01_Report.pdf
+!/docs/03_AI_Evidence.pdf
 /documentation/
 /diagrams/
 /Lesson 14 - Software Engineering - TSIS 01.pptx
